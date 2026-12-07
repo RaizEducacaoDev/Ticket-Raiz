@@ -101,3 +101,22 @@ if (texto === "todos") {
 **Depois**. `410: ["[TI] Solicitações Infraestrutura", 3]`
 
 **Validação**. A API de HML confirmou o aplicativo 410 publicado e disponível. O teste no Chrome verificou a abertura da v.3 por ID e por nome e versão, inclusive quando a v.1 também aparece no catálogo nativo.
+
+## 07/12/2026 — Refinamento visual do catálogo Zeev HML
+
+**Problema**. As categorias, os assuntos e os aplicativos usavam cartões muito parecidos, com pouca diferença entre títulos, descrições e ações.
+
+**Correção**. O catálogo mantém a tipografia do Zeev e usa títulos mais definidos, cartões com bordas arredondadas e sombras discretas e setas de navegação com fundo suave. As categorias têm um destaque lateral, as áreas responsáveis ficam alinhadas e os espaços se ajustam ao celular. Os estilos incluem foco por teclado, tema escuro e movimento reduzido.
+
+**Antes**. Cartões com fundo do painel e seta sem destaque.
+
+**Depois**. Cartões com superfície própria e seta de ação em destaque.
+
+```css
+#raiz-catalogo-escolas .raiz-seta {
+  color: var(--raiz-destaque);
+  background: var(--raiz-destaque-suave);
+}
+```
+
+**Validação**. Inspeção visual em desktop e celular. Testes da grade, do foco e dos estilos em tema escuro e movimento reduzido. Testes de regressão para Todos, busca, favoritos e abertura de Infraestrutura v.3.

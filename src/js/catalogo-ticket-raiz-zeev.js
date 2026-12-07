@@ -143,81 +143,196 @@
 
   const estilo = `
 #raiz-catalogo-escolas {
-  color: var(--bs-body-color, inherit);
-  margin: 1rem 0 2rem;
+  --raiz-texto: #253446;
+  --raiz-secundario: #536477;
+  --raiz-superficie: #fff;
+  --raiz-superficie-suave: #f6fbf8;
+  --raiz-borda: #dbe4e7;
+  --raiz-destaque: #14664d;
+  --raiz-destaque-suave: #e9f6ef;
+  --raiz-hover: #93c2ab;
+  --raiz-sombra: 0 2px 5px rgb(31 57 67 / 5%);
+  color: var(--raiz-texto);
+  margin: 1.2rem 0 2rem;
+}
+:is([data-bs-theme="dark"], [data-theme="dark"]) #raiz-catalogo-escolas {
+  --raiz-texto: #e7eef4;
+  --raiz-secundario: #afbeca;
+  --raiz-superficie: #242e37;
+  --raiz-superficie-suave: #243631;
+  --raiz-borda: #3c4c57;
+  --raiz-destaque: #a3e2c0;
+  --raiz-destaque-suave: #29483d;
+  --raiz-hover: #599b7e;
+  --raiz-sombra: 0 2px 5px rgb(0 0 0 / 18%);
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
 #raiz-catalogo-escolas .raiz-caminho {
-  margin-bottom: .55rem;
-  font-size: .875rem;
-  color: var(--bs-secondary-color, #53645f);
+  margin: 0 0 .45rem;
+  color: var(--raiz-secundario);
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 #raiz-catalogo-escolas h2 {
-  margin: 0 0 .3rem;
-  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.5rem, 1.14rem + 1vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.2;
 }
-#raiz-catalogo-escolas .raiz-intro { margin: 0 0 1rem; }
+#raiz-catalogo-escolas .raiz-intro {
+  margin: .38rem 0 0;
+  color: var(--raiz-secundario);
+  line-height: 1.45;
+}
+#raiz-catalogo-escolas .raiz-aviso {
+  margin: 1rem 0 0;
+  padding: .8rem 1rem;
+  color: var(--raiz-secundario);
+  background: var(--raiz-superficie);
+  border: 1px solid var(--raiz-borda);
+  border-radius: .75rem;
+}
+#raiz-catalogo-escolas .raiz-aviso:empty { display: none; }
 #raiz-catalogo-escolas .raiz-cartoes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .65rem;
+  gap: .85rem;
+  margin-top: 1rem;
+}
+#raiz-catalogo-escolas .raiz-cartoes:empty {
+  display: none;
 }
 #raiz-catalogo-escolas .raiz-categorias {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: .85rem;
 }
 #raiz-catalogo-escolas .raiz-cartao {
   appearance: none;
-  display: block;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
   width: 100%;
-  padding: .8rem .95rem;
+  padding: .95rem 1.05rem;
   text-align: left;
   font: inherit;
   color: inherit;
-  background: var(--bs-body-bg, #fff);
-  border: 1px solid var(--bs-border-color, #d4e0dd);
-  border-radius: .45rem;
+  background: var(--raiz-superficie);
+  border: 1px solid var(--raiz-borda);
+  border-radius: .8rem;
+  box-shadow: var(--raiz-sombra);
   cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
-#raiz-catalogo-escolas .raiz-cartao:hover { border-color: #438b7e; }
+#raiz-catalogo-escolas .raiz-categorias .raiz-cartao {
+  min-height: 6.15rem;
+  padding-inline-start: 1.25rem;
+  background: linear-gradient(135deg, var(--raiz-superficie) 48%, var(--raiz-superficie-suave));
+}
+#raiz-catalogo-escolas .raiz-categorias .raiz-cartao::before {
+  position: absolute;
+  inset: 1.05rem auto 1.05rem 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--raiz-hover);
+  content: "";
+}
+@media (hover: hover) {
+  #raiz-catalogo-escolas .raiz-cartao:hover {
+    transform: translateY(-2px);
+    border-color: var(--raiz-hover);
+    box-shadow: 0 6px 14px rgb(31 57 67 / 11%);
+  }
+  #raiz-catalogo-escolas .raiz-cartao:hover .raiz-seta {
+    color: var(--raiz-superficie);
+    background: var(--raiz-destaque);
+  }
+}
 #raiz-catalogo-escolas :is(button, h2):focus-visible {
-  outline: 2px solid #3a917f;
+  outline: 2px solid var(--raiz-destaque);
   outline-offset: 3px;
 }
 #raiz-catalogo-escolas .raiz-titulo-cartao {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: .6rem;
+  gap: .75rem;
+  width: 100%;
+  font-size: .99rem;
+  line-height: 1.35;
+}
+#raiz-catalogo-escolas .raiz-titulo-cartao strong {
+  align-self: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#raiz-catalogo-escolas .raiz-seta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: .58rem;
+  color: var(--raiz-destaque);
+  background: var(--raiz-destaque-suave);
+  font-size: .95rem;
+  font-weight: 700;
 }
 #raiz-catalogo-escolas .raiz-descricao {
-  display: block;
-  margin-top: .2rem;
+  width: 100%;
+  color: var(--raiz-secundario);
   font-size: .875rem;
+  line-height: 1.42;
   overflow-wrap: anywhere;
+}
+#raiz-catalogo-escolas .raiz-descricao:has(+ .raiz-area) {
+  padding-bottom: .35rem;
 }
 #raiz-catalogo-escolas .raiz-area {
   display: block;
-  border-top: 1px solid var(--bs-border-color, #d4e0dd);
-  margin-top: .55rem;
-  padding-top: .45rem;
-  font-size: .8rem;
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: .57rem;
+  border-top: 1px solid var(--raiz-borda);
+  color: var(--raiz-secundario);
+  font-size: .78rem;
+  line-height: 1.35;
 }
-#raiz-catalogo-escolas .raiz-area strong { display: block; }
+#raiz-catalogo-escolas .raiz-area strong {
+  display: block;
+  margin-top: .13rem;
+  color: var(--raiz-destaque);
+  font-weight: 650;
+}
 #raiz-catalogo-escolas .raiz-voltar {
-  padding: .1rem;
-  margin-top: 1rem;
-  background: transparent;
-  border: 0;
-  color: var(--bs-link-color, inherit);
-  text-decoration: underline;
+  margin-top: 1.15rem;
+  padding: .45rem .75rem;
+  background: var(--raiz-destaque-suave);
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: var(--raiz-destaque);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
   cursor: pointer;
 }
+#raiz-catalogo-escolas .raiz-voltar:hover { border-color: var(--raiz-hover); }
 @media (max-width: 900px) {
   #raiz-catalogo-escolas .raiz-categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  #raiz-catalogo-escolas .raiz-cartoes { grid-template-columns: minmax(0, 1fr); }
+  #raiz-catalogo-escolas .raiz-cartoes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+  }
+  #raiz-catalogo-escolas .raiz-categorias .raiz-cartao { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #raiz-catalogo-escolas .raiz-cartao { transition: none; }
+  #raiz-catalogo-escolas .raiz-cartao:hover { transform: none; }
 }
 `;
 
@@ -280,7 +395,7 @@
       const botao = elemento("button", "raiz-cartao");
       botao.type = "button";
       const linha = elemento("span", "raiz-titulo-cartao");
-      const seta = elemento("span", null, "›");
+      const seta = elemento("span", "raiz-seta", "→");
       seta.setAttribute("aria-hidden", "true");
       linha.append(elemento("strong", null, titulo), seta);
       botao.append(linha, elemento("span", "raiz-descricao", descricao));
