@@ -1,0 +1,492 @@
+(() => {
+  "use strict";
+
+  const homologacao = "https://hmlraizeducacao.zeev.it";
+  const caminhoCatalogo = "/my/services";
+  const idPainel = "raiz-catalogo-escolas";
+  const prefixoRota = "#raiz-escolas/";
+  const filtroCategorias = '[id^="teamFilters"]';
+  if (location.origin !== homologacao || location.pathname.replace(/\/$/, "") !== caminhoCatalogo) return;
+
+  // O nome e a versão distinguem os aplicativos nativos com títulos iguais.
+  const aplicativos = {
+    105: ["[Comercial] Solicitação de desconto", 1],
+    106: ["[Comercial] Solicitação de promoções", 1],
+    107: ["[Comercial] Viabilidade econômica: turma, projeto ou produto", 1],
+    108: ["[Comercial] Criação de plano de pagamento / serviço", 1],
+    109: ["[Operações] Solicitação de Uber e Onfly", 1],
+    112: ["[Operações] Gestão de frota", 1],
+    120: ["[Cobrança] Negociação e acordos via secretaria", 1],
+    125: ["[DP] Solicitações", 1],
+    126: ["[P&C] Movimentação de pessoal", 1],
+    128: ["[P&C] Educação Corporativa", 1],
+    129: ["[P&C] Solicitação de comunicação interna", 1],
+    131: ["[Atendimento] Solicitação de treinamento (Totvs)", 1],
+    140: ["[Operações] Solicitação de frete ou motoboy", 1],
+    154: ["[Atendimento] Alteração de vencimento", 1],
+    157: ["[Atendimento] Correção de lançamento / plano de pagamento", 1],
+    163: ["[P&C] Solicitação de pagamento de premiação", 1],
+    167: ["[Financeiro] Emissão de nota fiscal", 1],
+    169: ["[Financeiro] Solicitação de cadastro", 1],
+    173: ["[Operações] Solicitações ao almoxarifado", 1],
+    200: ["[Comercial] Desabilitação de série para renovação", 1],
+    203: ["[Jurídico] Solicitações", 1],
+    212: ["[TPEP] Solicitações Scoreplan", 1],
+    215: ["[Operações] Solicitação de facilities (Escolas)", 2],
+    216: ["[Comercial] Planejamento Comercial", 1],
+    227: ["[TI] Suporte Portal de Matrículas", 1],
+    234: ["[Financeiro] Baixa de pagamento e vinculação de nota de crédito", 1],
+    238: ["[CMEF] Solicitações de Mídia e Eventos", 1],
+    242: ["[Comercial] Solicitações Mais Raiz", 1],
+    255: ["[Comercial] Solicitações Marketplace", 1],
+    260: ["[P&C] Admissão, recrutamento e seleção", 2],
+    266: ["[TI] Solicitações Business Intelligence", 2],
+    267: ["[TI] Solicitações Infraestrutura", 1],
+    268: ["[TI] Solicitações Ticket Raiz", 2],
+    269: ["[TI] Solicitações Sistemas", 1],
+    272: ["[DP] Suporte Informe de Rendimentos", 1],
+    273: ["[Performance] CRM Solicitações", 3],
+    283: ["[CMEF] Experiencia da Família", 1],
+    293: ["[Atendimento] Cancelamento de matrícula parcela reembolso", 2],
+    299: ["[Financeiro] Solicitações Financeiras", 4],
+    307: ["[Operações] Solicitações Área de Contratos", 1],
+    312: ["[TI] Solicitação de acesso ao codex", 2],
+    334: ["[TRF] Suporte aos aplicativos externos", 1],
+    365: ["[Operações] Solicitação de compras", 2],
+    372: ["[P&C] Solicitação de desligamento de colaborador", 2],
+    393: ["Serviços Terceirizados, Assistência Técnica e Utilidades", 1]
+  };
+  const categorias = {
+    tecnologia: {
+      nome: "Tecnologia",
+      assuntos: [
+        {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[269, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS."]]},
+        {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[269, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
+        {"id": "portal", "nome": "Portal de Matrículas", "descricao": "Resolver um erro de acesso ou de envio no portal.", "area": "TI · Sistemas", "aplicativos": [[227, "Resolver um erro de acesso ou de envio no portal."]]},
+        {"id": "infra", "nome": "Internet, acessos e equipamentos", "descricao": "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura.", "area": "TI · Infraestrutura", "aplicativos": [[267, "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura."]]},
+        {"id": "ticket", "nome": "Ticket Raiz (Zeev)", "descricao": "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento.", "area": "Transformação · Processos", "aplicativos": [[268, "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento."]]},
+        {"id": "bi", "nome": "Dados e relatórios (BI)", "descricao": "Pedir painel, extração, análise ou ajuste de indicador.", "area": "Transformação · BI", "aplicativos": [[266, "Pedir painel, extração, análise ou ajuste de indicador."]]},
+        {"id": "score", "nome": "Scoreplan", "descricao": "Pedir criação ou alteração de acesso ao Scoreplan.", "area": "Equipe gestora do Scoreplan (TPEP)", "aplicativos": [[212, "Pedir criação ou alteração de acesso ao Scoreplan."]]},
+        {"id": "codex", "nome": "Codex", "descricao": "Solicitar atendimento para acesso ao Codex corporativo.", "area": "Transformação", "aplicativos": [[312, "Solicitar atendimento para acesso ao Codex corporativo."]]},
+        {"id": "apps", "nome": "Outros sistemas e aplicativos", "descricao": "Pedir suporte a um sistema que não aparece entre as opções de Tecnologia.", "area": "TI · Sistemas", "aplicativos": [[269, "Sistema corporativo atendido por TI que não possui uma entrada própria no menu."], [334, "Suporte a um aplicativo externo atendido por Transformação. Informe o nome do aplicativo."]]}
+      ]
+    },
+    alunos_e_familias: {
+      nome: "Alunos e famílias",
+      assuntos: [
+        {"id": "mens", "nome": "Mensalidades e lançamentos", "descricao": "Alterar vencimento, corrigir parcelas ou registrar um pagamento de família.", "area": "Atendimento às Secretarias", "aplicativos": [[154, "Mudança na data de vencimento de uma ou mais parcelas."], [157, "Correção de lançamento ou do plano de pagamento, inclusive ajuste de parcela após desconto."], [234, "Pagamento da família a reconhecer ou nota de crédito a vincular."]]},
+        {"id": "acordo", "nome": "Negociação de débitos", "descricao": "Solicitar acordo ou parcelamento de débito de uma família.", "area": "Cobrança", "aplicativos": [[120, "Solicitar acordo ou parcelamento de débito de uma família."]]},
+        {"id": "cancel", "nome": "Cancelamento e devolução", "descricao": "Cancelar matrícula ou parcela, solicitar estorno ou restituição à família.", "area": "Atendimento às Secretarias", "aplicativos": [[293, "Cancelar matrícula ou parcela, solicitar estorno ou restituição à família."]]},
+        {"id": "mais", "nome": "Mais Raiz e atividades extras", "descricao": "Ajustar vagas, grade, cobranças ou matrícula de uma atividade do Mais Raiz.", "area": "Comercial · Mais Raiz", "aplicativos": [[242, "Ajustar vagas, grade, cobranças ou matrícula de uma atividade do Mais Raiz."]]},
+        {"id": "market", "nome": "Marketplace escolar", "descricao": "Cadastrar produto ou atividade e ajustar a oferta no Marketplace.", "area": "Comercial · Marketplace", "aplicativos": [[255, "Cadastrar produto ou atividade e ajustar a oferta no Marketplace."]]},
+        {"id": "familia", "nome": "Atendimento à família", "descricao": "Pedir apoio para conduzir um atendimento ou tratar a experiência de uma família.", "area": "Experiência da Família (CMEF)", "aplicativos": [[283, "Pedir apoio para conduzir um atendimento ou tratar a experiência de uma família."]]}
+      ]
+    },
+    financeiro_da_unidade: {
+      nome: "Financeiro da unidade",
+      assuntos: [
+        {"id": "pag", "nome": "Pagamentos e comprovantes", "descricao": "Solicitar pagamento a fornecedor ou acompanhar um comprovante.", "area": "Financeiro · Contas a Pagar", "aplicativos": [[299, "Pagamento da unidade, acompanhamento ou pedido de comprovante."]]},
+        {"id": "reemb", "nome": "Reembolso, adiantamento e fundo fixo", "descricao": "Acertar despesas da unidade ou de quem trabalha nela.", "area": "Financeiro · Contas a Pagar", "aplicativos": [[299, "Reembolso de despesa da unidade, adiantamento ou reposição de fundo fixo."]]},
+        {"id": "nota", "nome": "Emissão de nota fiscal", "descricao": "Solicitar a emissão de uma nota por serviço prestado ou cobrança realizada.", "area": "Fiscal", "aplicativos": [[167, "Solicitar a emissão de uma nota por serviço prestado ou cobrança realizada."]]},
+        {"id": "cad", "nome": "Cadastro de fornecedor ou parceiro", "descricao": "Criar ou atualizar um cadastro financeiro.", "area": "Financeiro · Cadastro", "aplicativos": [[169, "Criar ou atualizar um cadastro financeiro."]]}
+      ]
+    },
+    compras_e_estrutura: {
+      nome: "Compras e estrutura",
+      assuntos: [
+        {"id": "compras", "nome": "Comprar materiais e serviços", "descricao": "Pedir uma aquisição, inclusive material didático ou equipamento.", "area": "Operações · Compras", "aplicativos": [[365, "Pedir uma aquisição, inclusive material didático ou equipamento."]]},
+        {"id": "almox", "nome": "Retirar material do almoxarifado", "descricao": "Pedir reposição, retirada ou envio de um item de estoque.", "area": "Operações · Almoxarifado", "aplicativos": [[173, "Pedir reposição, retirada ou envio de um item de estoque."]]},
+        {"id": "pred", "nome": "Manutenção da escola", "descricao": "Pedir reparo elétrico, hidráulico, civil ou de refrigeração.", "area": "Operações · Manutenção", "aplicativos": [[215, "Pedir reparo elétrico, hidráulico, civil ou de refrigeração."]]},
+        {"id": "terc", "nome": "Serviços terceirizados e utilidades", "descricao": "Solicitar assistência técnica, utilidade ou atendimento de serviço contratado.", "area": "Operações · Serviços Terceirizados", "aplicativos": [[393, "Solicitar assistência técnica, utilidade ou atendimento de serviço contratado."]]},
+        {"id": "frete", "nome": "Frete e motoboy", "descricao": "Pedir coleta ou entrega de um item entre endereços.", "area": "Operações · Logística", "aplicativos": [[140, "Pedir coleta ou entrega de um item entre endereços."]]},
+        {"id": "viagem", "nome": "Viagem, Uber e frota", "descricao": "Solicitar deslocamento ou atendimento para um veículo da instituição.", "area": "Operações · Transportes", "aplicativos": [[109, "Uber corporativo ou viagem pelo Onfly."], [112, "Uso, manutenção ou atendimento de veículo da frota."]]}
+      ]
+    },
+    pessoas_e_carreira: {
+      nome: "Pessoas e carreira",
+      assuntos: [
+        {"id": "vaga", "nome": "Vaga e admissão", "descricao": "Abrir uma vaga, acompanhar a seleção ou iniciar a admissão.", "area": "Pessoas e Cultura · Recrutamento e Seleção", "aplicativos": [[260, "Abrir uma vaga, acompanhar a seleção ou iniciar a admissão."]]},
+        {"id": "mov", "nome": "Alteração de cargo, jornada ou unidade", "descricao": "Pedir promoção, transferência ou mudança de carga horária e gestor.", "area": "Pessoas e Cultura", "aplicativos": [[126, "Pedir promoção, transferência ou mudança de carga horária e gestor."]]},
+        {"id": "folha", "nome": "Folha, benefícios e documentos", "descricao": "Tratar pagamento, férias, benefícios e informe de rendimentos.", "area": "Departamento Pessoal", "aplicativos": [[125, "Folha, férias, benefícios e demais documentos do colaborador."], [272, "Dúvida ou solicitação específica sobre informe de rendimentos."]]},
+        {"id": "deslig", "nome": "Desligamento", "descricao": "Comunicar ou solicitar orientação sobre o desligamento de um colaborador.", "area": "Pessoas e Cultura", "aplicativos": [[372, "Comunicar ou solicitar orientação sobre o desligamento de um colaborador."]]},
+        {"id": "educ", "nome": "Treinamento e desenvolvimento", "descricao": "Pedir capacitação para o time da escola.", "area": "Pessoas e Cultura · Educação Corporativa", "aplicativos": [[128, "Pedir capacitação para o time da escola."]]},
+        {"id": "prem", "nome": "Pagamento de premiação", "descricao": "Solicitar o pagamento de bônus ou gratificação já identificada.", "area": "Pessoas e Cultura", "aplicativos": [[163, "Solicitar o pagamento de bônus ou gratificação já identificada."]]}
+      ]
+    },
+    captacao_e_comunicacao: {
+      nome: "Captação e comunicação",
+      assuntos: [
+        {"id": "desc", "nome": "Descontos e promoções", "descricao": "Analisar desconto individual ou aplicar uma promoção comercial.", "area": "Comercial", "aplicativos": [[105, "Pedido de desconto individual, sujeito à análise comercial."], [106, "Aplicação de promoção ou condição de uma campanha."]]},
+        {"id": "oferta", "nome": "Planos, ofertas e renovação", "descricao": "Criar plano de pagamento ou alterar a oferta de uma série na renovação.", "area": "Comercial", "aplicativos": [[108, "Criação ou personalização de plano de pagamento ou serviço."], [200, "Retirada de série da oferta de renovação."]]},
+        {"id": "capt", "nome": "Planejamento de captação e novas turmas", "descricao": "Planejar captação ou avaliar se é viável abrir turma, produto ou projeto.", "area": "Comercial", "aplicativos": [[107, "Avaliação de viabilidade de turma, projeto ou produto."], [216, "Planejamento de captação, cronograma ou ação comercial."]]},
+        {"id": "crm", "nome": "CRM e campanhas de captação", "descricao": "Solicitar disparos, segmentar uma base ou pedir apoio com o CRM.", "area": "Performance · CRM", "aplicativos": [[273, "Solicitar disparos, segmentar uma base ou pedir apoio com o CRM."]]},
+        {"id": "midia", "nome": "Mídia e eventos", "descricao": "Pedir apoio de comunicação para uma divulgação ou evento da escola.", "area": "Comunicação e Marketing (CMEF)", "aplicativos": [[238, "Pedir apoio de comunicação para uma divulgação ou evento da escola."]]},
+        {"id": "interna", "nome": "Comunicação com colaboradores", "descricao": "Solicitar a divulgação interna de um comunicado, campanha ou evento.", "area": "Pessoas e Cultura · Comunicação Interna", "aplicativos": [[129, "Solicitar a divulgação interna de um comunicado, campanha ou evento."]]}
+      ]
+    },
+    contratos_e_juridico: {
+      nome: "Contratos e jurídico",
+      assuntos: [
+        {"id": "contr", "nome": "Gestão de contratos", "descricao": "Pedir apoio para acompanhar um contrato ou tratar uma demanda com a área de Contratos.", "area": "Operações · Contratos", "aplicativos": [[307, "Pedir apoio para acompanhar um contrato ou tratar uma demanda com a área de Contratos."]]},
+        {"id": "legal", "nome": "Orientação jurídica e notificações", "descricao": "Pedir parecer, análise de cláusula ou apoio com uma notificação.", "area": "Jurídico", "aplicativos": [[203, "Pedir parecer, análise de cláusula ou apoio com uma notificação."]]}
+      ]
+    }
+  };
+
+  const estilo = `
+#raiz-catalogo-escolas {
+  color: var(--bs-body-color, inherit);
+  margin: 1rem 0 2rem;
+}
+#raiz-catalogo-escolas[hidden],
+[data-raiz-catalogo-oculto] { display: none !important; }
+#raiz-catalogo-escolas .raiz-caminho {
+  margin-bottom: .55rem;
+  font-size: .875rem;
+  color: var(--bs-secondary-color, #53645f);
+}
+#raiz-catalogo-escolas h2 {
+  margin: 0 0 .3rem;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+}
+#raiz-catalogo-escolas .raiz-intro { margin: 0 0 1rem; }
+#raiz-catalogo-escolas .raiz-cartoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+#raiz-catalogo-escolas .raiz-cartao {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: .8rem .95rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #d4e0dd);
+  border-radius: .45rem;
+  cursor: pointer;
+}
+#raiz-catalogo-escolas .raiz-cartao:hover { border-color: #438b7e; }
+#raiz-catalogo-escolas :is(button, h2):focus-visible {
+  outline: 2px solid #3a917f;
+  outline-offset: 3px;
+}
+#raiz-catalogo-escolas .raiz-titulo-cartao {
+  display: flex;
+  justify-content: space-between;
+  gap: .6rem;
+}
+#raiz-catalogo-escolas .raiz-descricao {
+  display: block;
+  margin-top: .2rem;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+#raiz-catalogo-escolas .raiz-area {
+  display: block;
+  border-top: 1px solid var(--bs-border-color, #d4e0dd);
+  margin-top: .55rem;
+  padding-top: .45rem;
+  font-size: .8rem;
+}
+#raiz-catalogo-escolas .raiz-area strong { display: block; }
+#raiz-catalogo-escolas .raiz-voltar {
+  padding: .1rem;
+  margin-top: 1rem;
+  background: transparent;
+  border: 0;
+  color: var(--bs-link-color, inherit);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  #raiz-catalogo-escolas .raiz-cartoes { grid-template-columns: minmax(0, 1fr); }
+}
+`;
+
+  const normalizar = (texto) => texto
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ").trim().toLowerCase();
+
+  function elemento(tag, classe, texto) {
+    const no = document.createElement(tag);
+    if (classe) no.className = classe;
+    if (texto) no.textContent = texto;
+    return no;
+  }
+
+  function rotuloControle(controle) {
+    return controle.getAttribute("aria-label") ||
+      controle.getAttribute("title") || controle.textContent || "";
+  }
+
+  function estadoDaUrl() {
+    const hash = location.hash;
+    if (hash.startsWith(prefixoRota)) {
+      const [chave, assunto, extra] = hash.slice(prefixoRota.length).split("/");
+      const categoria = Object.hasOwn(categorias, chave) ? categorias[chave] : null;
+      if (!categoria || extra !== undefined || (assunto && !categoria.assuntos.some((item) => item.id === assunto))) return null;
+      return { chave, assunto };
+    }
+
+    // Links nativos já compartilhados, como #compras_e_estrutura, também abrem os assuntos.
+    const chave = hash.slice(1);
+    return Object.hasOwn(categorias, chave) ? { chave } : null;
+  }
+
+  function montar() {
+    const resultados = document.querySelector("#appsResultsPane");
+    const filtros = document.querySelector(filtroCategorias);
+    if (!resultados || !filtros) return false;
+    if (document.getElementById(idPainel)) return true;
+
+    const css = elemento("style", null, estilo);
+    document.head.append(css);
+
+    const painel = elemento("section");
+    painel.id = idPainel;
+    painel.hidden = true;
+    painel.setAttribute("aria-labelledby", idPainel + "-titulo");
+    resultados.before(painel);
+
+    let estado = null;
+    let selecionandoTodos = false;
+    let atualizarQuadro = 0;
+    let acoesAtuais = new Map();
+    let assinatura = "";
+
+    function cartao(titulo, descricao, clique, area) {
+      const botao = elemento("button", "raiz-cartao");
+      botao.type = "button";
+      const linha = elemento("span", "raiz-titulo-cartao");
+      const seta = elemento("span", null, "›");
+      seta.setAttribute("aria-hidden", "true");
+      linha.append(elemento("strong", null, titulo), seta);
+      botao.append(linha, elemento("span", "raiz-descricao", descricao));
+      if (area) {
+        const rodape = elemento("span", "raiz-area", "Área responsável proposta");
+        rodape.append(elemento("strong", null, area));
+        botao.append(rodape);
+      }
+      botao.addEventListener("click", clique);
+      return botao;
+    }
+
+    const seletoresAcao = 'button, a[href], [role="button"]';
+    const seletoresTitulo = 'h2, h3, h4, h5, h6, [role="heading"]';
+    const seletoresId = '[data-flow-id], [data-flowid], [data-application-id]';
+    const sufixoVersao = /\s*[-–—·]?\s+\bv\.?\s*(\d+)\s*$/i;
+
+    function acharAplicativosNativos() {
+      const encontrados = [];
+      const solicitar = Array.from(resultados.querySelectorAll(seletoresAcao))
+        .filter((no) => normalizar(rotuloControle(no)).replace(/[›→↗]\s*$/u, "").trim() === "solicitar")
+        .filter((no) => !no.matches(":disabled, [aria-disabled=true]") && !no.closest('[hidden], [aria-hidden=true]'));
+
+      const acoes = new Set(solicitar);
+      for (const acao of solicitar) {
+        for (let grupo = acao.parentElement; grupo && grupo !== resultados; grupo = grupo.parentElement) {
+          if (Array.from(grupo.querySelectorAll(seletoresAcao)).some((no) => no !== acao && acoes.has(no))) break;
+          const titulos = grupo.querySelectorAll(seletoresTitulo);
+          if (!titulos.length) continue;
+          if (titulos.length !== 1) break;
+
+          const cabecalho = titulos[0];
+          const texto = cabecalho.textContent.trim();
+          const versao = texto.match(sufixoVersao)?.[1] ||
+            grupo.textContent.match(/\bv\.?\s*(\d+)\b/i)?.[1];
+          const identificado = acao.closest(seletoresId);
+          const campos = identificado?.dataset;
+          const valorId = campos?.flowId || campos?.flowid || campos?.applicationId;
+          const id = /^\d+$/.test(valorId || "") ? valorId : null;
+          encontrados.push({
+            id,
+            acao,
+            titulo: texto.replace(sufixoVersao, "").trim(),
+            versao: Number(versao) || null
+          });
+          break;
+        }
+      }
+      return encontrados;
+    }
+
+    function assuntoAtual() {
+      return estado && categorias[estado.chave].assuntos.find((item) => item.id === estado.assunto);
+    }
+
+    function mostrarAplicativos() {
+      const assunto = assuntoAtual();
+      const grade = painel.querySelector(".raiz-cartoes");
+      if (!assunto || !grade) return;
+
+      const lista = acharAplicativosNativos();
+      acoesAtuais = new Map();
+      for (const [id, descricao] of assunto.aplicativos) {
+        const [nome, versao] = aplicativos[id];
+        // Um ID explícito, quando presente, prevalece sobre o título. Sem ID,
+        // exige-se nome e versão para evitar abrir outra versão do mesmo fluxo.
+        const iguais = lista.filter((app) => app.id
+          ? app.id === String(id)
+          : normalizar(app.titulo) === normalizar(nome) && app.versao === versao);
+        if (iguais.length === 1) acoesAtuais.set(id, { ...iguais[0], descricao });
+      }
+
+      const assinaturaNova = JSON.stringify([...acoesAtuais].map(([id, app]) => [id, app.titulo, app.versao]));
+      if (assinatura === assinaturaNova) return;
+      assinatura = assinaturaNova;
+
+      const aviso = painel.querySelector(".raiz-aviso");
+      aviso.textContent = acoesAtuais.size
+        ? ""
+        : "Nenhum aplicativo deste assunto está disponível no seu catálogo.";
+      grade.replaceChildren();
+      for (const [id, app] of acoesAtuais) {
+        grade.append(cartao(app.titulo, app.descricao, () => {
+          const acao = acoesAtuais.get(id)?.acao;
+          if (acao?.isConnected && resultados.contains(acao)) acao.click();
+          else atualizarAplicativos();
+        }));
+      }
+    }
+
+    function atualizarAplicativos() {
+      if (atualizarQuadro || !assuntoAtual()) return;
+      atualizarQuadro = requestAnimationFrame(() => {
+        atualizarQuadro = 0;
+        mostrarAplicativos();
+      });
+    }
+
+    function exibir(proximo, focar = false) {
+      estado = proximo;
+      assinatura = "";
+      acoesAtuais.clear();
+      painel.hidden = !estado;
+      resultados.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
+      if (!estado) return;
+
+      const categoria = categorias[estado.chave];
+      const assunto = assuntoAtual();
+      const caminho = elemento("p", "raiz-caminho", assunto
+        ? "Iniciar aplicativos › " + categoria.nome + " › " + assunto.nome
+        : "Iniciar aplicativos › " + categoria.nome);
+      const titulo = elemento("h2", null, assunto?.nome || categoria.nome);
+      titulo.id = idPainel + "-titulo";
+      titulo.tabIndex = -1;
+      const introducao = elemento("p", "raiz-intro", assunto
+        ? "Escolha o aplicativo para abrir o formulário."
+        : "Escolha o assunto da sua solicitação.");
+      const grade = elemento("div", "raiz-cartoes");
+      const aviso = elemento("p", "raiz-aviso");
+      aviso.setAttribute("role", "status");
+
+      painel.replaceChildren(caminho, titulo, introducao, aviso, grade);
+      const voltar = elemento("button", "raiz-voltar", assunto ? "← Voltar aos assuntos" : "← Voltar ao catálogo");
+      voltar.type = "button";
+      voltar.addEventListener("click", () => {
+        if (assunto) {
+          navegar({ chave: estado.chave });
+        } else {
+          navegar(null);
+          prepararListaCompleta();
+          todosNativo()?.focus();
+        }
+      });
+      painel.append(voltar);
+
+      if (assunto) {
+        prepararListaCompleta();
+        atualizarAplicativos();
+      } else {
+        for (const item of categoria.assuntos) {
+          grade.append(cartao(item.nome, item.descricao,
+            () => navegar({ chave: estado.chave, assunto: item.id }), item.area));
+        }
+      }
+
+      if (focar) titulo.focus({ preventScroll: true });
+    }
+
+    function todosNativo() {
+      const controles = document.querySelectorAll('[id^="teamFilters"] button, [id^="teamFilters"] a, [id^="teamFilters"] [role="button"]');
+      return Array.from(controles).find((controle) => normalizar(rotuloControle(controle)) === "todos");
+    }
+
+    function prepararListaCompleta() {
+      selecionandoTodos = true;
+      try {
+        const urlOriginal = location.href;
+        const busca = document.querySelector("#appSearchInput");
+        if (busca?.value) document.querySelector("#appSearchClear")?.click();
+        todosNativo()?.click();
+        if (location.href !== urlOriginal) history.replaceState(history.state, "", urlOriginal);
+      } finally {
+        selecionandoTodos = false;
+      }
+    }
+
+    function navegar(proximo) {
+      const hash = proximo
+        ? prefixoRota + proximo.chave + (proximo.assunto ? "/" + proximo.assunto : "")
+        : "";
+      history.pushState(history.state, "", location.pathname + location.search + hash);
+      exibir(proximo, true);
+    }
+
+    function voltarAoZeev() {
+      if (!estado || selecionandoTodos) return;
+      if (location.hash.startsWith(prefixoRota) || estadoDaUrl()) {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+      exibir(null);
+    }
+
+    document.addEventListener("click", (evento) => {
+      if (selecionandoTodos || evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      const controle = evento.target.closest?.(seletoresAcao);
+      if (!controle || !controle.closest(filtroCategorias)) return;
+      const texto = normalizar(rotuloControle(controle));
+      const chave = Object.keys(categorias).find((id) => normalizar(categorias[id].nome) === texto);
+      if (chave) {
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+        navegar({ chave });
+      } else if (/^(todos|favoritos|performance)$/.test(texto)) {
+        voltarAoZeev();
+      }
+    }, true);
+
+    document.addEventListener("input", (evento) => {
+      if (evento.target.id === "appSearchInput") voltarAoZeev();
+    }, true);
+
+    document.addEventListener("click", (evento) => {
+      if (evento.target.closest?.("#appSearchClear")) voltarAoZeev();
+    }, true);
+
+    const observarLista = new MutationObserver(atualizarAplicativos);
+    observarLista.observe(resultados, { childList: true, subtree: true, characterData: true, attributes: true });
+
+    function sincronizarUrl() {
+      if (selecionandoTodos) return;
+      const proximo = estadoDaUrl();
+      if (proximo?.chave === estado?.chave && proximo?.assunto === estado?.assunto) return;
+      exibir(proximo);
+    }
+
+    window.addEventListener("popstate", sincronizarUrl);
+    window.addEventListener("hashchange", sincronizarUrl);
+    exibir(estadoDaUrl());
+    return true;
+  }
+
+  if (!montar()) {
+    const aguardarTela = new MutationObserver(() => {
+      if (montar()) aguardarTela.disconnect();
+    });
+    aguardarTela.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
