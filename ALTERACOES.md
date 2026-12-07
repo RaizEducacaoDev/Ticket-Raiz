@@ -89,3 +89,15 @@ if (texto === "todos") {
 ```
 
 **Validação**. O teste no Chrome percorreu o caminho pelos cartões, encontrou as duas opções em TOTVS e conferiu a ação de abertura do aplicativo nativo de treinamento.
+
+## 07/12/2026 — Solicitações Infraestrutura v.3 no catálogo HML
+
+**Problema**. Tecnologia → Internet, acessos e equipamentos procurava a v.1 de Solicitações Infraestrutura, de ID 267. Essa versão está sem publicação em homologação.
+
+**Correção**. O assunto passa a abrir Solicitações Infraestrutura v.3, aplicativo 410, pela ação Solicitar do próprio Zeev.
+
+**Antes**. `267: ["[TI] Solicitações Infraestrutura", 1]`
+
+**Depois**. `410: ["[TI] Solicitações Infraestrutura", 3]`
+
+**Validação**. A API de HML confirmou o aplicativo 410 publicado e disponível. O teste no Chrome verificou a abertura da v.3 por ID e por nome e versão, inclusive quando a v.1 também aparece no catálogo nativo.
