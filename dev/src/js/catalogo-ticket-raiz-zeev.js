@@ -42,7 +42,6 @@
     255: ["[Comercial] Solicitações Marketplace", 1],
     260: ["[P&C] Admissão, recrutamento e seleção", 2],
     266: ["[TI] Solicitações Business Intelligence", 2],
-    267: ["[TI] Solicitações Infraestrutura", 1],
     268: ["[TI] Solicitações Ticket Raiz", 2],
     269: ["[TI] Solicitações Sistemas", 1],
     272: ["[DP] Suporte Informe de Rendimentos", 1],
@@ -55,7 +54,8 @@
     334: ["[TRF] Suporte aos aplicativos externos", 1],
     365: ["[Operações] Solicitação de compras", 2],
     372: ["[P&C] Solicitação de desligamento de colaborador", 2],
-    393: ["Serviços Terceirizados, Assistência Técnica e Utilidades", 1]
+    393: ["Serviços Terceirizados, Assistência Técnica e Utilidades", 1],
+    410: ["[TI] Solicitações Infraestrutura", 3]
   };
   const categorias = {
     tecnologia: {
@@ -65,7 +65,7 @@
         {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[269, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS.", "Treinamento totvs para as escolas"]]},
         {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[269, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
         {"id": "portal", "nome": "Portal de Matrículas", "descricao": "Resolver um erro de acesso ou de envio no portal.", "area": "TI · Sistemas", "aplicativos": [[227, "Resolver um erro de acesso ou de envio no portal."]]},
-        {"id": "infra", "nome": "Internet, acessos e equipamentos", "descricao": "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura.", "area": "TI · Infraestrutura", "aplicativos": [[267, "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura."]]},
+        {"id": "infra", "nome": "Internet, acessos e equipamentos", "descricao": "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura.", "area": "TI · Infraestrutura", "aplicativos": [[410, "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura."]]},
         {"id": "ticket", "nome": "Ticket Raiz (Zeev)", "descricao": "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento.", "area": "Transformação · Processos", "aplicativos": [[268, "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento."]]},
         {"id": "bi", "nome": "Dados e relatórios (BI)", "descricao": "Pedir painel, extração, análise ou ajuste de indicador.", "area": "Transformação · BI", "aplicativos": [[266, "Pedir painel, extração, análise ou ajuste de indicador."]]},
         {"id": "score", "nome": "Scoreplan", "descricao": "Pedir criação ou alteração de acesso ao Scoreplan.", "area": "Equipe gestora do Scoreplan (TPEP)", "aplicativos": [[212, "Pedir criação ou alteração de acesso ao Scoreplan."]]},
