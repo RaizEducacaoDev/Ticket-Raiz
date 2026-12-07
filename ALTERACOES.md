@@ -72,3 +72,20 @@ if (texto === "todos") {
 ```
 
 **Validação**. Testes no Chrome em desktop e celular para entrada inicial, Todos, navegação a partir dos cartões, busca, limpeza, Favoritos, histórico e retorno após fechar formulário.
+
+## 07/12/2026 — Cartão de treinamento TOTVS para as escolas
+
+**Problema**. No assunto Tecnologia → TOTVS, o cartão de treinamento exibia o nome cadastrado do aplicativo, com o prefixo da equipe.
+
+**Correção**. O aplicativo 131 exibe o título específico **Treinamento totvs para as escolas** nesse assunto. A escolha continua acionando Solicitar do aplicativo **[Atendimento] Solicitação de treinamento (Totvs)** na sessão do Zeev.
+
+**Antes**. Tecnologia → TOTVS → [Atendimento] Solicitação de treinamento (Totvs).
+
+**Depois**. Tecnologia → TOTVS → Treinamento totvs para as escolas → formulário de treinamento.
+
+```js
+[131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS.",
+  "Treinamento totvs para as escolas"]
+```
+
+**Validação**. O teste no Chrome percorreu o caminho pelos cartões, encontrou as duas opções em TOTVS e conferiu a ação de abertura do aplicativo nativo de treinamento.
