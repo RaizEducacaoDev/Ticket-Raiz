@@ -6,6 +6,7 @@
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
   const filtroCategorias = '[id^="teamFilters"]';
+  const inicio = { inicio: true };
   if (location.origin !== homologacao || location.pathname.replace(/\/$/, "") !== caminhoCatalogo) return;
 
   // O nome e a versão distinguem os aplicativos nativos com títulos iguais.
@@ -59,6 +60,7 @@
   const categorias = {
     tecnologia: {
       nome: "Tecnologia",
+      descricao: "Sistemas, internet, equipamentos e dados.",
       assuntos: [
         {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[269, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS."]]},
         {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[269, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
@@ -73,6 +75,7 @@
     },
     alunos_e_familias: {
       nome: "Alunos e famílias",
+      descricao: "Matrícula, mensalidades e atendimento às famílias.",
       assuntos: [
         {"id": "mens", "nome": "Mensalidades e lançamentos", "descricao": "Alterar vencimento, corrigir parcelas ou registrar um pagamento de família.", "area": "Atendimento às Secretarias", "aplicativos": [[154, "Mudança na data de vencimento de uma ou mais parcelas."], [157, "Correção de lançamento ou do plano de pagamento, inclusive ajuste de parcela após desconto."], [234, "Pagamento da família a reconhecer ou nota de crédito a vincular."]]},
         {"id": "acordo", "nome": "Negociação de débitos", "descricao": "Solicitar acordo ou parcelamento de débito de uma família.", "area": "Cobrança", "aplicativos": [[120, "Solicitar acordo ou parcelamento de débito de uma família."]]},
@@ -84,6 +87,7 @@
     },
     financeiro_da_unidade: {
       nome: "Financeiro da unidade",
+      descricao: "Pagamentos, reembolsos, notas e fornecedores.",
       assuntos: [
         {"id": "pag", "nome": "Pagamentos e comprovantes", "descricao": "Solicitar pagamento a fornecedor ou acompanhar um comprovante.", "area": "Financeiro · Contas a Pagar", "aplicativos": [[299, "Pagamento da unidade, acompanhamento ou pedido de comprovante."]]},
         {"id": "reemb", "nome": "Reembolso, adiantamento e fundo fixo", "descricao": "Acertar despesas da unidade ou de quem trabalha nela.", "area": "Financeiro · Contas a Pagar", "aplicativos": [[299, "Reembolso de despesa da unidade, adiantamento ou reposição de fundo fixo."]]},
@@ -93,6 +97,7 @@
     },
     compras_e_estrutura: {
       nome: "Compras e estrutura",
+      descricao: "Materiais, manutenção, transporte e viagens.",
       assuntos: [
         {"id": "compras", "nome": "Comprar materiais e serviços", "descricao": "Pedir uma aquisição, inclusive material didático ou equipamento.", "area": "Operações · Compras", "aplicativos": [[365, "Pedir uma aquisição, inclusive material didático ou equipamento."]]},
         {"id": "almox", "nome": "Retirar material do almoxarifado", "descricao": "Pedir reposição, retirada ou envio de um item de estoque.", "area": "Operações · Almoxarifado", "aplicativos": [[173, "Pedir reposição, retirada ou envio de um item de estoque."]]},
@@ -104,6 +109,7 @@
     },
     pessoas_e_carreira: {
       nome: "Pessoas e carreira",
+      descricao: "Admissão, folha, movimentações e desenvolvimento.",
       assuntos: [
         {"id": "vaga", "nome": "Vaga e admissão", "descricao": "Abrir uma vaga, acompanhar a seleção ou iniciar a admissão.", "area": "Pessoas e Cultura · Recrutamento e Seleção", "aplicativos": [[260, "Abrir uma vaga, acompanhar a seleção ou iniciar a admissão."]]},
         {"id": "mov", "nome": "Alteração de cargo, jornada ou unidade", "descricao": "Pedir promoção, transferência ou mudança de carga horária e gestor.", "area": "Pessoas e Cultura", "aplicativos": [[126, "Pedir promoção, transferência ou mudança de carga horária e gestor."]]},
@@ -115,6 +121,7 @@
     },
     captacao_e_comunicacao: {
       nome: "Captação e comunicação",
+      descricao: "Ofertas, campanhas, CRM e eventos.",
       assuntos: [
         {"id": "desc", "nome": "Descontos e promoções", "descricao": "Analisar desconto individual ou aplicar uma promoção comercial.", "area": "Comercial", "aplicativos": [[105, "Pedido de desconto individual, sujeito à análise comercial."], [106, "Aplicação de promoção ou condição de uma campanha."]]},
         {"id": "oferta", "nome": "Planos, ofertas e renovação", "descricao": "Criar plano de pagamento ou alterar a oferta de uma série na renovação.", "area": "Comercial", "aplicativos": [[108, "Criação ou personalização de plano de pagamento ou serviço."], [200, "Retirada de série da oferta de renovação."]]},
@@ -126,6 +133,7 @@
     },
     contratos_e_juridico: {
       nome: "Contratos e jurídico",
+      descricao: "Gestão de contratos, pareceres e notificações.",
       assuntos: [
         {"id": "contr", "nome": "Gestão de contratos", "descricao": "Pedir apoio para acompanhar um contrato ou tratar uma demanda com a área de Contratos.", "area": "Operações · Contratos", "aplicativos": [[307, "Pedir apoio para acompanhar um contrato ou tratar uma demanda com a área de Contratos."]]},
         {"id": "legal", "nome": "Orientação jurídica e notificações", "descricao": "Pedir parecer, análise de cláusula ou apoio com uma notificação.", "area": "Jurídico", "aplicativos": [[203, "Pedir parecer, análise de cláusula ou apoio com uma notificação."]]}
@@ -154,6 +162,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .65rem;
+}
+#raiz-catalogo-escolas .raiz-categorias {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: .85rem;
 }
 #raiz-catalogo-escolas .raiz-cartao {
   appearance: none;
@@ -201,6 +213,9 @@
   text-decoration: underline;
   cursor: pointer;
 }
+@media (max-width: 900px) {
+  #raiz-catalogo-escolas .raiz-categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
   #raiz-catalogo-escolas .raiz-cartoes { grid-template-columns: minmax(0, 1fr); }
 }
@@ -224,6 +239,7 @@
 
   function estadoDaUrl() {
     const hash = location.hash;
+    if (!hash || hash === "#todos") return inicio;
     if (hash.startsWith(prefixoRota)) {
       const [chave, assunto, extra] = hash.slice(prefixoRota.length).split("/");
       const categoria = Object.hasOwn(categorias, chave) ? categorias[chave] : null;
@@ -253,6 +269,7 @@
 
     let estado = null;
     let selecionandoTodos = false;
+    let filtroNativoTodos = Boolean(estadoDaUrl());
     let atualizarQuadro = 0;
     let aguardarCatalogo = 0;
     let abrirOpcaoUnica = false;
@@ -316,7 +333,7 @@
     }
 
     function assuntoAtual() {
-      return estado && categorias[estado.chave].assuntos.find((item) => item.id === estado.assunto);
+      return estado?.chave && categorias[estado.chave].assuntos.find((item) => item.id === estado.assunto);
     }
 
     function confirmarLista() {
@@ -410,6 +427,19 @@
       resultados.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
       if (!estado) return;
 
+      if (estado.inicio) {
+        const titulo = elemento("h2", null, "Categorias de atendimento");
+        titulo.id = idPainel + "-titulo";
+        titulo.tabIndex = -1;
+        const grade = elemento("div", "raiz-cartoes raiz-categorias");
+        for (const [chave, categoria] of Object.entries(categorias)) {
+          grade.append(cartao(categoria.nome, categoria.descricao, () => navegar({ chave })));
+        }
+        painel.replaceChildren(titulo, grade);
+        if (focar) titulo.focus({ preventScroll: true });
+        return;
+      }
+
       const categoria = categorias[estado.chave];
       const assunto = assuntoAtual();
       const caminho = elemento("p", "raiz-caminho", assunto
@@ -432,9 +462,7 @@
         if (assunto) {
           navegar({ chave: estado.chave });
         } else {
-          navegar(null);
-          prepararListaCompleta();
-          todosNativo()?.focus();
+          abrirCategorias();
         }
       });
       painel.append(voltar);
@@ -459,6 +487,7 @@
 
     function prepararListaCompleta() {
       selecionandoTodos = true;
+      filtroNativoTodos = true;
       try {
         const urlOriginal = location.href;
         const busca = document.querySelector("#appSearchInput");
@@ -471,7 +500,7 @@
     }
 
     function registrarRota(proximo) {
-      const hash = proximo
+      const hash = proximo?.chave
         ? prefixoRota + proximo.chave + (proximo.assunto ? "/" + proximo.assunto : "")
         : "";
       if (location.hash !== hash) history.pushState(history.state, "", location.pathname + location.search + hash);
@@ -483,9 +512,14 @@
       exibir(proximo, true, acaoDoUsuario);
     }
 
+    function abrirCategorias() {
+      navegar(inicio);
+      prepararListaCompleta();
+    }
+
     function voltarAoZeev() {
       if (!estado || selecionandoTodos) return;
-      if (location.hash.startsWith(prefixoRota) || estadoDaUrl()) {
+      if (location.hash && (location.hash.startsWith(prefixoRota) || estadoDaUrl())) {
         history.replaceState(history.state, "", location.pathname + location.search);
       }
       exibir(null);
@@ -501,17 +535,37 @@
         evento.preventDefault();
         evento.stopImmediatePropagation();
         navegar({ chave });
-      } else if (/^(todos|favoritos|performance)$/.test(texto)) {
+      } else if (texto === "todos") {
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+        abrirCategorias();
+      } else if (texto === "favoritos" || texto === "performance") {
+        filtroNativoTodos = false;
         voltarAoZeev();
       }
     }, true);
 
+    function buscaPreenchida() {
+      return Boolean(document.querySelector("#appSearchInput")?.value.trim());
+    }
+
+    function atualizarVisaoBusca() {
+      if (selecionandoTodos) return;
+      if (buscaPreenchida()) voltarAoZeev();
+      else if (filtroNativoTodos && estado !== inicio) {
+        registrarRota(inicio);
+        exibir(inicio);
+      }
+    }
+
     document.addEventListener("input", (evento) => {
-      if (evento.target.id === "appSearchInput") voltarAoZeev();
+      if (evento.target.id === "appSearchInput") atualizarVisaoBusca();
     }, true);
 
     document.addEventListener("click", (evento) => {
-      if (evento.target.closest?.("#appSearchClear")) voltarAoZeev();
+      if (!selecionandoTodos && evento.target.closest?.("#appSearchClear")) {
+        requestAnimationFrame(atualizarVisaoBusca);
+      }
     }, true);
 
     const observarLista = new MutationObserver(atualizarAplicativos);
@@ -526,16 +580,19 @@
       ]
     });
 
-    function sincronizarUrl() {
-      if (selecionandoTodos) return;
-      const proximo = estadoDaUrl();
-      if (proximo?.chave === estado?.chave && proximo?.assunto === estado?.assunto) return;
+    function sincronizarUrl(evento) {
+      if (selecionandoTodos || (evento.type === "hashchange" && evento.newURL !== location.href)) return;
+      let proximo = estadoDaUrl();
+      if (proximo === inicio && (buscaPreenchida() || (evento.type === "hashchange" && !filtroNativoTodos))) proximo = null;
+      if (proximo === estado || (proximo?.chave && proximo.chave === estado?.chave && proximo.assunto === estado?.assunto)) return;
+      if (proximo === inicio) filtroNativoTodos = true;
       exibir(proximo);
     }
 
     window.addEventListener("popstate", sincronizarUrl);
     window.addEventListener("hashchange", sincronizarUrl);
-    exibir(estadoDaUrl());
+    const proximo = estadoDaUrl();
+    exibir(proximo === inicio && buscaPreenchida() ? null : proximo);
     return true;
   }
 

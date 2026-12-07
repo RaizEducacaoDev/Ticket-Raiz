@@ -52,3 +52,23 @@ acao.click();
 ```
 
 **Validação**. Teste no Chrome com o formulário em modal, fechamento da abertura direta de Vaga e admissão, fechamento após seleção manual, múltiplos aplicativos, histórico e recarga.
+
+## 07/12/2026 — Cartões de categorias na entrada do catálogo Zeev HML
+
+**Problema**. Ao entrar em Iniciar aplicativos ou voltar para Todos, a tela mostrava o catálogo inteiro antes da escolha de uma categoria.
+
+**Correção**. A tela inicial e a opção Todos agora mostram os cartões das sete categorias de atendimento. Cada cartão abre a lista de assuntos. Quando se busca um termo ou se abre Favoritos, a interface apresenta os resultados nativos do Zeev. Limpar a busca enquanto Todos está selecionado retorna às categorias.
+
+**Antes**. Todos → aplicativos.
+
+**Depois**. Todos → categorias → assuntos.
+
+```js
+if (texto === "todos") {
+  evento.preventDefault();
+  evento.stopImmediatePropagation();
+  abrirCategorias();
+}
+```
+
+**Validação**. Testes no Chrome em desktop e celular para entrada inicial, Todos, navegação a partir dos cartões, busca, limpeza, Favoritos, histórico e retorno após fechar formulário.
