@@ -241,15 +241,28 @@
   content: "";
 }
 @media (hover: hover) {
-  #raiz-catalogo-escolas .raiz-cartao:hover {
+  #raiz-catalogo-escolas .raiz-cartao:not(:disabled):hover {
     transform: translateY(-2px);
     border-color: var(--raiz-hover);
     box-shadow: 0 6px 14px rgb(31 57 67 / 11%);
   }
-  #raiz-catalogo-escolas .raiz-cartao:hover .raiz-seta {
+  #raiz-catalogo-escolas .raiz-cartao:not(:disabled):hover .raiz-seta {
     color: var(--raiz-superficie);
     background: var(--raiz-destaque);
   }
+}
+#raiz-catalogo-escolas .raiz-cartao:disabled {
+  color: var(--raiz-secundario);
+  background: var(--raiz-superficie-suave);
+  box-shadow: none;
+  cursor: default;
+}
+#raiz-catalogo-escolas .raiz-cartao:disabled .raiz-seta { visibility: hidden; }
+#raiz-catalogo-escolas .raiz-disponibilidade {
+  margin-top: .25rem;
+  color: var(--raiz-secundario);
+  font-size: .8rem;
+  font-weight: 650;
 }
 #raiz-catalogo-escolas :is(button, h2):focus-visible {
   outline: 2px solid var(--raiz-destaque);
@@ -451,6 +464,41 @@
       return estado?.chave && categorias[estado.chave].assuntos.find((item) => item.id === estado.assunto);
     }
 
+    function opcoesDoAssunto(assunto, lista) {
+      const opcoes = new Map();
+      for (const [id, descricao, rotulo] of assunto.aplicativos) {
+        const [nome, versao] = aplicativos[id];
+        // Sem o ID no cartão nativo, nome e versão identificam o aplicativo.
+        const iguais = lista.filter((app) => app.id
+          ? app.id === String(id)
+          : normalizar(app.titulo) === normalizar(nome) && app.versao === versao);
+        if (iguais.length === 1) {
+          const app = iguais[0];
+          opcoes.set(id, { ...app, descricao, rotulo: rotulo ?? app.titulo });
+        }
+      }
+      return opcoes;
+    }
+
+    function catalogoOcupado() {
+      return resultados.matches('[aria-busy="true"]') || Boolean(resultados.querySelector('[aria-busy="true"]'));
+    }
+
+    function atualizarDisponibilidadeDosAssuntos() {
+      if (!estado?.chave || estado.assunto || catalogoOcupado()) return;
+      const lista = acharAplicativosNativos();
+      const vazio = /\bnenhum aplicativo\b/.test(normalizar(resultados.textContent));
+      if (!lista.length && !vazio) return;
+
+      const categoria = categorias[estado.chave];
+      for (const botao of painel.querySelectorAll("[data-raiz-assunto]")) {
+        const assunto = categoria.assuntos.find((item) => item.id === botao.dataset.raizAssunto);
+        const indisponivel = opcoesDoAssunto(assunto, lista).size === 0;
+        botao.disabled = indisponivel;
+        botao.querySelector(".raiz-disponibilidade").hidden = !indisponivel;
+      }
+    }
+
     function confirmarLista() {
       abrirOpcaoUnica = false;
       clearTimeout(aguardarCatalogo);
@@ -473,30 +521,15 @@
       const grade = painel.querySelector(".raiz-cartoes");
       if (!assunto || !grade) return;
 
-      const lista = acharAplicativosNativos();
-      acoesAtuais = new Map();
-      for (const [id, descricao, rotulo] of assunto.aplicativos) {
-        const [nome, versao] = aplicativos[id];
-        // Um ID explícito, quando presente, prevalece sobre o título. Sem ID,
-        // exige-se nome e versão para evitar abrir outra versão do mesmo fluxo.
-        const iguais = lista.filter((app) => app.id
-          ? app.id === String(id)
-          : normalizar(app.titulo) === normalizar(nome) && app.versao === versao);
-        if (iguais.length === 1) {
-          const app = iguais[0];
-          acoesAtuais.set(id, { ...app, descricao, rotulo: rotulo ?? app.titulo });
-        }
-      }
-
-      const catalogoOcupado = resultados.matches('[aria-busy="true"]') ||
-        resultados.querySelector('[aria-busy="true"]');
+      acoesAtuais = opcoesDoAssunto(assunto, acharAplicativosNativos());
+      const ocupado = catalogoOcupado();
       if (abrirOpcaoUnica) {
-        if (acoesAtuais.size === 1 && !catalogoOcupado &&
+        if (acoesAtuais.size === 1 && !ocupado &&
             (assunto.aplicativos.length === 1 || catalogoEstavel)) {
           abrirAplicativo(acoesAtuais.keys().next().value, true);
           return;
         }
-        if (acoesAtuais.size > 1 || (catalogoEstavel && !catalogoOcupado)) confirmarLista();
+        if (acoesAtuais.size > 1 || (catalogoEstavel && !ocupado)) confirmarLista();
       }
 
       const assinaturaNova = JSON.stringify([
@@ -520,15 +553,18 @@
     }
 
     function atualizarAplicativos() {
+      if (!estado?.chave) return;
       const assunto = assuntoAtual();
-      if (!assunto) return;
-      if (abrirOpcaoUnica) {
+      if (!assunto || abrirOpcaoUnica) {
         // O Zeev pode refazer a lista ao selecionar Todos. Reavalie após a
         // última mudança para não abrir um cartão de uma lista intermediária.
         clearTimeout(aguardarCatalogo);
-        aguardarCatalogo = setTimeout(() => mostrarAplicativos(true), 250);
+        aguardarCatalogo = setTimeout(() => {
+          if (assunto) mostrarAplicativos(true);
+          else atualizarDisponibilidadeDosAssuntos();
+        }, 250);
       }
-      if (atualizarQuadro) return;
+      if (!assunto || atualizarQuadro) return;
       atualizarQuadro = requestAnimationFrame(() => {
         atualizarQuadro = 0;
         mostrarAplicativos();
@@ -538,6 +574,7 @@
     function exibir(proximo, focar = false, acaoDoUsuario = false) {
       clearTimeout(aguardarCatalogo);
       abrirOpcaoUnica = acaoDoUsuario && Boolean(proximo?.assunto);
+      const voltandoAosAssuntos = estado?.assunto && proximo?.chave === estado.chave && !proximo.assunto;
       estado = proximo;
       assinatura = "";
       acoesAtuais.clear();
@@ -585,16 +622,20 @@
       });
       painel.append(voltar);
 
-      if (assunto) {
-        prepararListaCompleta();
-        atualizarAplicativos();
-      } else {
+      if (!assunto) {
         for (const item of categoria.assuntos) {
-          grade.append(cartao(item.nome, item.descricao,
-            () => navegar({ chave: estado.chave, assunto: item.id }, true), item.area));
+          const botao = cartao(item.nome, item.descricao,
+            () => navegar({ chave: estado.chave, assunto: item.id }, true), item.area);
+          botao.dataset.raizAssunto = item.id;
+          const aviso = elemento("span", "raiz-disponibilidade", "Indisponível no seu catálogo");
+          aviso.hidden = true;
+          botao.append(aviso);
+          grade.append(botao);
         }
       }
 
+      if (!voltandoAosAssuntos) prepararListaCompleta();
+      atualizarAplicativos();
       if (focar) titulo.focus({ preventScroll: true });
     }
 
