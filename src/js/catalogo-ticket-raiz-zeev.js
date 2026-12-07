@@ -174,7 +174,8 @@
   };
 
   const estilo = `
-#raiz-catalogo-escolas {
+#raiz-catalogo-escolas,
+#containerSearch[data-raiz-busca-legada] {
   --raiz-texto: #253446;
   --raiz-secundario: #536477;
   --raiz-superficie: #fff;
@@ -184,10 +185,12 @@
   --raiz-destaque-suave: #e9f6ef;
   --raiz-hover: #93c2ab;
   --raiz-sombra: 0 2px 5px rgb(31 57 67 / 5%);
+}
+#raiz-catalogo-escolas {
   color: var(--raiz-texto);
   margin: 1.2rem 0 2rem;
 }
-:is([data-bs-theme="dark"], [data-theme="dark"]) #raiz-catalogo-escolas {
+:is([data-bs-theme="dark"], [data-theme="dark"]) :is(#raiz-catalogo-escolas, #containerSearch[data-raiz-busca-legada]) {
   --raiz-texto: #e7eef4;
   --raiz-secundario: #afbeca;
   --raiz-superficie: #242e37;
@@ -197,6 +200,57 @@
   --raiz-destaque-suave: #29483d;
   --raiz-hover: #599b7e;
   --raiz-sombra: 0 2px 5px rgb(0 0 0 / 18%);
+}
+#containerSearch[data-raiz-busca-legada] {
+  padding: 0 !important;
+  border: 0;
+  background: transparent !important;
+}
+#containerSearch[data-raiz-busca-legada] .input-group {
+  flex-wrap: nowrap;
+  gap: .25rem;
+  padding: .25rem;
+  background: var(--raiz-superficie);
+  border: 1px solid var(--raiz-borda);
+  border-radius: .8rem;
+  box-shadow: var(--raiz-sombra);
+}
+#containerSearch[data-raiz-busca-legada] .input-group:focus-within {
+  outline: 2px solid var(--raiz-destaque);
+  outline-offset: 2px;
+}
+#containerSearch[data-raiz-busca-legada] #txtSearch {
+  min-width: 0;
+  height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: var(--raiz-texto);
+  font-size: 1rem !important;
+  box-shadow: none !important;
+}
+#containerSearch[data-raiz-busca-legada] #txtSearch::placeholder {
+  color: var(--raiz-secundario) !important;
+  opacity: 1;
+}
+#containerSearch[data-raiz-busca-legada] .input-group-append { margin-left: 0; }
+#containerSearch[data-raiz-busca-legada] #btnSearch {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  background: var(--raiz-destaque-suave);
+  color: var(--raiz-destaque);
+}
+#containerSearch[data-raiz-busca-legada] #btnSearch:hover { border-color: var(--raiz-hover); }
+#containerSearch[data-raiz-busca-legada] #btnSearch:focus-visible {
+  outline: 2px solid var(--raiz-destaque);
+  outline-offset: -2px;
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
@@ -424,6 +478,17 @@
 
     const css = elemento("style", null, estilo);
     document.head.append(css);
+
+    if (legado) {
+      const busca = document.getElementById("containerSearch");
+      busca?.setAttribute("data-raiz-busca-legada", "");
+      for (const [seletor, rotulo] of [[seletorBusca, "Buscar aplicativos"], ["#btnSearch", "Pesquisar"]]) {
+        const controle = busca?.querySelector(seletor);
+        if (controle && !controle.hasAttribute("aria-label") && !controle.hasAttribute("aria-labelledby")) {
+          controle.setAttribute("aria-label", rotulo);
+        }
+      }
+    }
 
     const painel = elemento("section");
     painel.id = idPainel;

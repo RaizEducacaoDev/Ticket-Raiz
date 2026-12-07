@@ -181,3 +181,22 @@ const resultados = document.querySelector(legado ? "#containerRequests" : "#apps
 ```
 
 **Validação**. Em sessão isolada do Zeev HML, foram conferidos os cartões de categorias, a busca, a recarga, o histórico e as ações nativas para Admissão, Infraestrutura v.3 e Treinamento TOTVS. O logotipo do Ticket Raiz aparece no menu do legado.
+
+## 07/12/2026 — Barra de pesquisa no layout legado do Zeev HML
+
+**Problema**. No catálogo legado, o campo de pesquisa ocupava um bloco com cerca de 117 px de altura e a lupa era escondida em telas pequenas.
+
+**Correção**. A busca usa a mesma paleta dos cartões do Ticket Raiz, com bordas arredondadas e foco visível pelo teclado. O campo e a lupa recebem rótulos acessíveis e mantêm a ação de busca do Zeev.
+
+**Antes**. Campo grande sobre um fundo destacado, com lupa visível apenas em telas maiores.
+
+**Depois**. Barra de 54 px alinhada aos cartões, com lupa disponível no computador e no celular.
+
+```css
+#containerSearch[data-raiz-busca-legada] .input-group {
+  border: 1px solid var(--raiz-borda);
+  border-radius: .8rem;
+}
+```
+
+**Validação**. O teste em navegador isolado verificou as larguras de 1440 px e 390 px, o foco pelo teclado, a pesquisa por Enter e pela lupa e o retorno às categorias depois de limpar o campo.
