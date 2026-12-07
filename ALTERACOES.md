@@ -165,3 +165,19 @@ imagemReserva.addEventListener("load", () => {
 ```
 
 **Validação**. O navegador isolado reproduziu o 404 e conferiu o carregamento da imagem de reserva no catálogo e na página inicial. O teste também verificou a preservação de um logotipo nativo válido, do link inicial e do comportamento em produção.
+
+## 07/12/2026 — Catálogo de atendimento no layout legado do Zeev HML
+
+**Problema**. A personalização de categorias e assuntos era carregada apenas em `/my/services`. Quem usava `/my/services-legacy` via a lista nativa de aplicativos ao abrir o catálogo.
+
+**Correção**. O mesmo JavaScript monta o catálogo de atendimento dentro do iframe do layout legado. As duas rotas usam as mesmas categorias e assuntos. No legado, o script vincula os cartões às ações Solicitar que o Zeev oferece na sessão, pelo identificador `data-cf` da versão publicada. A busca e os times nativos continuam disponíveis, e os endereços de assuntos usam o histórico da página externa do legado.
+
+**Antes**. O script usava somente `#appsResultsPane`, do layout atual.
+
+**Depois**. O script usa os resultados do layout em que a pessoa está navegando.
+
+```js
+const resultados = document.querySelector(legado ? "#containerRequests" : "#appsResultsPane");
+```
+
+**Validação**. Em sessão isolada do Zeev HML, foram conferidos os cartões de categorias, a busca, a recarga, o histórico e as ações nativas para Admissão, Infraestrutura v.3 e Treinamento TOTVS. O logotipo do Ticket Raiz aparece no menu do legado.
