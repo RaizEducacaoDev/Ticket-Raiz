@@ -62,7 +62,7 @@
       nome: "Tecnologia",
       descricao: "Sistemas, internet, equipamentos e dados.",
       assuntos: [
-        {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[269, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS."]]},
+        {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[269, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS.", "Treinamento totvs para as escolas"]]},
         {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[269, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
         {"id": "portal", "nome": "Portal de Matrículas", "descricao": "Resolver um erro de acesso ou de envio no portal.", "area": "TI · Sistemas", "aplicativos": [[227, "Resolver um erro de acesso ou de envio no portal."]]},
         {"id": "infra", "nome": "Internet, acessos e equipamentos", "descricao": "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura.", "area": "TI · Infraestrutura", "aplicativos": [[267, "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura."]]},
@@ -360,14 +360,17 @@
 
       const lista = acharAplicativosNativos();
       acoesAtuais = new Map();
-      for (const [id, descricao] of assunto.aplicativos) {
+      for (const [id, descricao, rotulo] of assunto.aplicativos) {
         const [nome, versao] = aplicativos[id];
         // Um ID explícito, quando presente, prevalece sobre o título. Sem ID,
         // exige-se nome e versão para evitar abrir outra versão do mesmo fluxo.
         const iguais = lista.filter((app) => app.id
           ? app.id === String(id)
           : normalizar(app.titulo) === normalizar(nome) && app.versao === versao);
-        if (iguais.length === 1) acoesAtuais.set(id, { ...iguais[0], descricao });
+        if (iguais.length === 1) {
+          const app = iguais[0];
+          acoesAtuais.set(id, { ...app, descricao, rotulo: rotulo ?? app.titulo });
+        }
       }
 
       const catalogoOcupado = resultados.matches('[aria-busy="true"]') ||
@@ -397,7 +400,7 @@
       }
       grade.replaceChildren();
       for (const [id, app] of acoesAtuais) {
-        grade.append(cartao(app.titulo, app.descricao, () => abrirAplicativo(id)));
+        grade.append(cartao(app.rotulo, app.descricao, () => abrirAplicativo(id)));
       }
     }
 
