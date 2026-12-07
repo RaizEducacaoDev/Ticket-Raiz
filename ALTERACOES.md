@@ -147,3 +147,21 @@ botao.disabled = indisponivel;
 **Depois**. Este aplicativo está indisponível para o seu perfil
 
 **Validação**. Conferência da frase no Chrome isolado com os perfis consultados no Zeev HML.
+
+## 07/12/2026 — Logotipo do Ticket Raiz na homologação
+
+**Problema**. A imagem nativa `/systemlogo.png` retornava HTTP 404 no Zeev HML e deixava em branco o espaço do logotipo no menu lateral.
+
+**Correção**. O JavaScript da homologação carrega uma cópia do PNG oficial do Ticket Raiz quando o navegador não consegue carregar a imagem nativa. A cópia é hospedada junto com o JavaScript no GitHub Pages e o link do menu continua apontando para a página inicial.
+
+**Antes**. O link exibia apenas o fundo nativo, que retornava 404.
+
+**Depois**. O link recebe a imagem de reserva depois que ela é carregada com sucesso.
+
+```js
+imagemReserva.addEventListener("load", () => {
+  link.style.backgroundImage = `url("${logoReserva}")`;
+}, { once: true });
+```
+
+**Validação**. O navegador isolado reproduziu o 404 e conferiu o carregamento da imagem de reserva no catálogo e na página inicial. O teste também verificou a preservação de um logotipo nativo válido, do link inicial e do comportamento em produção.
