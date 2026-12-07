@@ -137,3 +137,13 @@ botao.disabled = indisponivel;
 ```
 
 **Validação**. A API de HML confirmou o aplicativo 260 v.2 publicado e disponível para Ticket Raiz. Ele não aparece nos aplicativos iniciáveis retornados para a credencial de Sara Batista. Os 39 assuntos foram testados em navegador isolado com os dois catálogos retornados pela API. Também foram conferidos abertura direta, retorno e acesso por link do assunto.
+
+## 07/12/2026 — Texto dos cartões com aplicativo indisponível
+
+**Motivo**. A mensagem no cartão deve explicar de forma direta a indisponibilidade para quem está acessando o catálogo.
+
+**Antes**. Indisponível no seu catálogo.
+
+**Depois**. Este aplicativo está indisponível para o seu perfil
+
+**Validação**. Conferência da frase no Chrome isolado com os perfis consultados no Zeev HML.
