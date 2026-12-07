@@ -120,3 +120,20 @@ if (texto === "todos") {
 ```
 
 **Validação**. Inspeção visual em desktop e celular. Testes da grade, do foco e dos estilos em tema escuro e movimento reduzido. Testes de regressão para Todos, busca, favoritos e abertura de Infraestrutura v.3.
+
+## 07/12/2026 — Disponibilidade dos assuntos por perfil no catálogo HML
+
+**Problema**. O catálogo exibia assuntos clicáveis mesmo quando nenhum aplicativo vinculado estava disponível para iniciar na sessão. Isso ocorreu em Vaga e admissão com a credencial HML de Sara Batista.
+
+**Correção**. A indicação de disponibilidade consulta os próprios cartões e a ação Solicitar do Zeev após carregar o catálogo. Assuntos sem uma opção iniciável ficam desabilitados com o texto Indisponível no seu catálogo. Os destinos disponíveis continuam usando as ações nativas.
+
+**Antes**. O assunto permitia clicar e levava a uma lista vazia.
+
+**Depois**. O próprio cartão informa quando o assunto está indisponível no catálogo da sessão.
+
+```js
+const indisponivel = opcoesDoAssunto(assunto, lista).size === 0;
+botao.disabled = indisponivel;
+```
+
+**Validação**. A API de HML confirmou o aplicativo 260 v.2 publicado e disponível para Ticket Raiz. Ele não aparece nos aplicativos iniciáveis retornados para a credencial de Sara Batista. Os 39 assuntos foram testados em navegador isolado com os dois catálogos retornados pela API. Também foram conferidos abertura direta, retorno e acesso por link do assunto.
