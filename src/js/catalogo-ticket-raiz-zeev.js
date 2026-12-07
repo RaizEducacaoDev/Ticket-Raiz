@@ -29,12 +29,17 @@
     restaurarLogotipo();
   }
 
-  const caminhoCatalogo = "/my/services";
+  const caminho = location.pathname.replace(/\/$/, "");
+  const legado = caminho === "/my/services-legacy";
+  if (!legado && caminho !== "/my/services") return;
+
+  const janelaDaRota = legado && window.frameElement?.id === "dockLegacyFrame" ? window.parent : window;
+  const endereco = janelaDaRota.location;
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
-  const filtroCategorias = '[id^="teamFilters"]';
+  const filtroCategorias = legado ? "#containerTeams" : '[id^="teamFilters"]';
+  const seletorBusca = legado ? "#txtSearch" : "#appSearchInput";
   const inicio = { inicio: true };
-  if (location.pathname.replace(/\/$/, "") !== caminhoCatalogo) return;
 
   // O nome e a versão distinguem os aplicativos nativos com títulos iguais.
   const aplicativos = {
@@ -393,7 +398,7 @@
   }
 
   function estadoDaUrl() {
-    const hash = location.hash;
+    const hash = endereco.hash;
     if (!hash || hash === "#todos") return inicio;
     if (hash.startsWith(prefixoRota)) {
       const [chave, assunto, extra] = hash.slice(prefixoRota.length).split("/");
@@ -408,10 +413,14 @@
   }
 
   function montar() {
-    const resultados = document.querySelector("#appsResultsPane");
+    // O catálogo legado é renderizado no documento interno de #dockLegacyFrame.
+    if (legado && document.getElementById("dockLegacyFrame")) return true;
+    const resultados = document.querySelector(legado ? "#containerRequests" : "#appsResultsPane");
     const filtros = document.querySelector(filtroCategorias);
     if (!resultados || !filtros) return false;
     if (document.getElementById(idPainel)) return true;
+    const vazioLegado = legado ? document.getElementById("containerEmpty") : null;
+    const maisLegado = legado ? document.getElementById("btnShowMore") : null;
 
     const css = elemento("style", null, estilo);
     document.head.append(css);
@@ -425,6 +434,7 @@
     let estado = null;
     let selecionandoTodos = false;
     let filtroNativoTodos = Boolean(estadoDaUrl());
+    let buscaLegadaPendente = false;
     let atualizarQuadro = 0;
     let aguardarCatalogo = 0;
     let abrirOpcaoUnica = false;
@@ -453,11 +463,26 @@
     const seletoresId = '[data-flow-id], [data-flowid], [data-application-id]';
     const sufixoVersao = /\s*[-–—·]?\s+\bv\.?\s*(\d+)\s*$/i;
 
+    function acaoHabilitada(acao) {
+      return !acao.matches(":disabled, [aria-disabled=true]") && !acao.closest('[hidden], [aria-hidden=true]');
+    }
+
+    function acharAplicativosLegados() {
+      // data-cf identifica a versão publicada do processo na ação nativa Solicitar.
+      const acoes = resultados.querySelectorAll('button[id^="btnRequest-"].btn-open-request[data-cf][data-cs="0"]');
+      return [...acoes].filter(acaoHabilitada).map((acao) => {
+        const id = acao.dataset.cf;
+        const [nome, versao] = aplicativos[id] ?? [];
+        return { id, acao, titulo: nome ?? acao.dataset.title?.trim(), versao };
+      });
+    }
+
     function acharAplicativosNativos() {
+      if (legado) return acharAplicativosLegados();
       const encontrados = [];
       const solicitar = Array.from(resultados.querySelectorAll(seletoresAcao))
         .filter((no) => normalizar(rotuloControle(no)).replace(/[›→↗]\s*$/u, "").trim() === "solicitar")
-        .filter((no) => !no.matches(":disabled, [aria-disabled=true]") && !no.closest('[hidden], [aria-hidden=true]'));
+        .filter(acaoHabilitada);
 
       const acoes = new Set(solicitar);
       for (const acao of solicitar) {
@@ -508,13 +533,15 @@
     }
 
     function catalogoOcupado() {
+      if (legado) return resultados.classList.contains("d-none") && vazioLegado?.classList.contains("d-none");
       return resultados.matches('[aria-busy="true"]') || Boolean(resultados.querySelector('[aria-busy="true"]'));
     }
 
     function atualizarDisponibilidadeDosAssuntos() {
       if (!estado?.chave || estado.assunto || catalogoOcupado()) return;
       const lista = acharAplicativosNativos();
-      const vazio = /\bnenhum aplicativo\b/.test(normalizar(resultados.textContent));
+      const vazio = legado ? vazioLegado && !vazioLegado.classList.contains("d-none")
+        : /\bnenhum aplicativo\b/.test(normalizar(resultados.textContent));
       if (!lista.length && !vazio) return;
 
       const categoria = categorias[estado.chave];
@@ -607,6 +634,8 @@
       acoesAtuais.clear();
       painel.hidden = !estado;
       resultados.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
+      vazioLegado?.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
+      maisLegado?.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
       if (!estado) return;
 
       if (estado.inicio) {
@@ -667,7 +696,8 @@
     }
 
     function todosNativo() {
-      const controles = document.querySelectorAll('[id^="teamFilters"] button, [id^="teamFilters"] a, [id^="teamFilters"] [role="button"]');
+      const seletor = ["button", "a", '[role="button"]'].map((tipo) => `${filtroCategorias} ${tipo}`).join(", ");
+      const controles = document.querySelectorAll(seletor);
       return Array.from(controles).find((controle) => normalizar(rotuloControle(controle)) === "todos");
     }
 
@@ -676,9 +706,18 @@
       filtroNativoTodos = true;
       try {
         const urlOriginal = location.href;
-        const busca = document.querySelector("#appSearchInput");
-        if (busca?.value) document.querySelector("#appSearchClear")?.click();
-        todosNativo()?.click();
+        const busca = document.querySelector(seletorBusca);
+        const todos = todosNativo();
+        if (legado) {
+          const restaurarLista = buscaLegadaPendente || Boolean(busca?.value);
+          if (busca?.value) busca.value = "";
+          if (!todos?.classList.contains("active")) todos?.click();
+          if (maisLegado && (restaurarLista || !maisLegado.classList.contains("d-none"))) maisLegado.click();
+          buscaLegadaPendente = false;
+        } else {
+          if (busca?.value) document.querySelector("#appSearchClear")?.click();
+          todos?.click();
+        }
         if (location.href !== urlOriginal) history.replaceState(history.state, "", urlOriginal);
       } finally {
         selecionandoTodos = false;
@@ -689,7 +728,10 @@
       const hash = proximo?.chave
         ? prefixoRota + proximo.chave + (proximo.assunto ? "/" + proximo.assunto : "")
         : "";
-      if (location.hash !== hash) history.pushState(history.state, "", location.pathname + location.search + hash);
+      if (endereco.hash !== hash) {
+        const historico = janelaDaRota.history;
+        historico.pushState(historico.state, "", endereco.pathname + endereco.search + hash);
+      }
     }
 
     function navegar(proximo, acaoDoUsuario = false) {
@@ -705,8 +747,9 @@
 
     function voltarAoZeev() {
       if (!estado || selecionandoTodos) return;
-      if (location.hash && (location.hash.startsWith(prefixoRota) || estadoDaUrl())) {
-        history.replaceState(history.state, "", location.pathname + location.search);
+      if (endereco.hash && (endereco.hash.startsWith(prefixoRota) || estadoDaUrl())) {
+        const historico = janelaDaRota.history;
+        historico.replaceState(historico.state, "", endereco.pathname + endereco.search);
       }
       exibir(null);
     }
@@ -725,14 +768,15 @@
         evento.preventDefault();
         evento.stopImmediatePropagation();
         abrirCategorias();
-      } else if (texto === "favoritos" || texto === "performance") {
+      } else if (texto === "favoritos" || texto === "performance" ||
+          (legado && controle.hasAttribute("data-permalink"))) {
         filtroNativoTodos = false;
         voltarAoZeev();
       }
     }, true);
 
     function buscaPreenchida() {
-      return Boolean(document.querySelector("#appSearchInput")?.value.trim());
+      return Boolean(document.querySelector(seletorBusca)?.value.trim());
     }
 
     function atualizarVisaoBusca() {
@@ -745,7 +789,9 @@
     }
 
     document.addEventListener("input", (evento) => {
-      if (evento.target.id === "appSearchInput") atualizarVisaoBusca();
+      if (!evento.target.matches?.(seletorBusca)) return;
+      if (legado && buscaPreenchida()) buscaLegadaPendente = true;
+      atualizarVisaoBusca();
     }, true);
 
     document.addEventListener("click", (evento) => {
@@ -762,12 +808,14 @@
       attributes: true,
       attributeFilter: [
         "aria-busy", "aria-disabled", "aria-hidden", "aria-label", "disabled", "hidden",
-        "data-flow-id", "data-flowid", "data-application-id", "title"
+        "data-flow-id", "data-flowid", "data-application-id", "title",
+        ...(legado ? ["class", "data-cf", "data-cs"] : [])
       ]
     });
+    if (vazioLegado) observarLista.observe(vazioLegado, { attributes: true, attributeFilter: ["class"] });
 
     function sincronizarUrl(evento) {
-      if (selecionandoTodos || (evento.type === "hashchange" && evento.newURL !== location.href)) return;
+      if (selecionandoTodos || (evento.type === "hashchange" && evento.newURL !== endereco.href)) return;
       let proximo = estadoDaUrl();
       if (proximo === inicio && (buscaPreenchida() || (evento.type === "hashchange" && !filtroNativoTodos))) proximo = null;
       if (proximo === estado || (proximo?.chave && proximo.chave === estado?.chave && proximo.assunto === estado?.assunto)) return;
@@ -775,11 +823,29 @@
       exibir(proximo);
     }
 
-    window.addEventListener("popstate", sincronizarUrl);
-    window.addEventListener("hashchange", sincronizarUrl);
+    janelaDaRota.addEventListener("popstate", sincronizarUrl);
+    janelaDaRota.addEventListener("hashchange", sincronizarUrl);
+    if (janelaDaRota !== window) {
+      // O documento incorporado pode ser removido pelo Zeev ao abrir outra tela.
+      window.addEventListener("pagehide", () => {
+        janelaDaRota.removeEventListener("popstate", sincronizarUrl);
+        janelaDaRota.removeEventListener("hashchange", sincronizarUrl);
+      });
+      window.addEventListener("pageshow", (evento) => {
+        if (!evento.persisted) return;
+        janelaDaRota.addEventListener("popstate", sincronizarUrl);
+        janelaDaRota.addEventListener("hashchange", sincronizarUrl);
+        sincronizarUrl(evento);
+      });
+    }
     const proximo = estadoDaUrl();
     exibir(proximo === inicio && buscaPreenchida() ? null : proximo);
     return true;
+  }
+
+  if (janelaDaRota !== window && location.hash && location.hash === endereco.hash && estadoDaUrl()) {
+    // O Zeev copia o fragmento da página externa para o iframe, onde ele seria tratado como um time nativo.
+    history.replaceState(history.state, "", location.pathname + location.search);
   }
 
   if (!montar()) {
