@@ -319,14 +319,20 @@
       return estado && categorias[estado.chave].assuntos.find((item) => item.id === estado.assunto);
     }
 
-    function abrirAplicativo(id) {
+    function confirmarLista() {
+      abrirOpcaoUnica = false;
+      clearTimeout(aguardarCatalogo);
+      registrarRota(estado);
+    }
+
+    function abrirAplicativo(id, direto = false) {
       const acao = acoesAtuais.get(id)?.acao;
       if (!acao?.isConnected || !resultados.contains(acao)) {
         atualizarAplicativos();
         return;
       }
-      abrirOpcaoUnica = false;
-      clearTimeout(aguardarCatalogo);
+      if (direto) exibir({ chave: estado.chave }, true);
+      else if (abrirOpcaoUnica) confirmarLista();
       acao.click();
     }
 
@@ -349,20 +355,29 @@
 
       const catalogoOcupado = resultados.matches('[aria-busy="true"]') ||
         resultados.querySelector('[aria-busy="true"]');
-      if (acoesAtuais.size > 1) abrirOpcaoUnica = false;
-      if (abrirOpcaoUnica && acoesAtuais.size === 1 && !catalogoOcupado &&
-          (assunto.aplicativos.length === 1 || catalogoEstavel)) {
-        abrirAplicativo(acoesAtuais.keys().next().value);
+      if (abrirOpcaoUnica) {
+        if (acoesAtuais.size === 1 && !catalogoOcupado &&
+            (assunto.aplicativos.length === 1 || catalogoEstavel)) {
+          abrirAplicativo(acoesAtuais.keys().next().value, true);
+          return;
+        }
+        if (acoesAtuais.size > 1 || (catalogoEstavel && !catalogoOcupado)) confirmarLista();
       }
 
-      const assinaturaNova = JSON.stringify([...acoesAtuais].map(([id, app]) => [id, app.titulo, app.versao]));
+      const assinaturaNova = JSON.stringify([
+        abrirOpcaoUnica,
+        [...acoesAtuais].map(([id, app]) => [id, app.titulo, app.versao])
+      ]);
       if (assinatura === assinaturaNova) return;
       assinatura = assinaturaNova;
 
       const aviso = painel.querySelector(".raiz-aviso");
-      aviso.textContent = acoesAtuais.size
-        ? ""
-        : "Nenhum aplicativo deste assunto está disponível no seu catálogo.";
+      aviso.textContent = "";
+      if (!acoesAtuais.size) {
+        aviso.textContent = abrirOpcaoUnica
+          ? "Buscando aplicativos…"
+          : "Nenhum aplicativo deste assunto está disponível no seu catálogo.";
+      }
       grade.replaceChildren();
       for (const [id, app] of acoesAtuais) {
         grade.append(cartao(app.titulo, app.descricao, () => abrirAplicativo(id)));
@@ -372,7 +387,7 @@
     function atualizarAplicativos() {
       const assunto = assuntoAtual();
       if (!assunto) return;
-      if (abrirOpcaoUnica && assunto.aplicativos.length > 1) {
+      if (abrirOpcaoUnica) {
         // O Zeev pode refazer a lista ao selecionar Todos. Reavalie após a
         // última mudança para não abrir um cartão de uma lista intermediária.
         clearTimeout(aguardarCatalogo);
@@ -455,11 +470,16 @@
       }
     }
 
-    function navegar(proximo, acaoDoUsuario = false) {
+    function registrarRota(proximo) {
       const hash = proximo
         ? prefixoRota + proximo.chave + (proximo.assunto ? "/" + proximo.assunto : "")
         : "";
-      history.pushState(history.state, "", location.pathname + location.search + hash);
+      if (location.hash !== hash) history.pushState(history.state, "", location.pathname + location.search + hash);
+    }
+
+    function navegar(proximo, acaoDoUsuario = false) {
+      // O formulário aberto diretamente deve manter a categoria no histórico.
+      if (!acaoDoUsuario) registrarRota(proximo);
       exibir(proximo, true, acaoDoUsuario);
     }
 

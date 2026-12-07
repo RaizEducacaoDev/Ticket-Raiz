@@ -34,3 +34,21 @@ if (abrirOpcaoUnica && acoesAtuais.size === 1 && !catalogoOcupado &&
 ```
 
 **Validação**. Teste no Chrome para Vaga e admissão, perfil com acesso a apenas uma opção de assunto com múltiplos vínculos, carregamento de uma segunda opção, assunto indisponível, clique manual, retorno e recarga.
+
+## 07/12/2026 — Retorno à categoria ao fechar um formulário aberto diretamente
+
+**Problema**. Após abrir o único aplicativo de um assunto, o catálogo deixava a lista de aplicativos aberta atrás do formulário. Ao fechá-lo, aparecia a etapa intermediária que deveria ter sido pulada.
+
+**Correção**. O clique no assunto só registra a lista de aplicativos no histórico quando ela precisa ser exibida. Na abertura direta, o catálogo repõe a lista de assuntos antes de chamar a ação Solicitar do Zeev. Se o usuário escolher manualmente entre vários aplicativos, o retorno continua na lista do assunto.
+
+**Antes**. Fechar o formulário aberto diretamente → lista de aplicativos.
+
+**Depois**. Fechar o formulário aberto diretamente → lista de assuntos da categoria.
+
+```js
+if (direto) exibir({ chave: estado.chave }, true);
+else if (abrirOpcaoUnica) confirmarLista();
+acao.click();
+```
+
+**Validação**. Teste no Chrome com o formulário em modal, fechamento da abertura direta de Vaga e admissão, fechamento após seleção manual, múltiplos aplicativos, histórico e recarga.
