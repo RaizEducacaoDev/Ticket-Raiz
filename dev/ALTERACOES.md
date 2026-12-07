@@ -15,3 +15,22 @@ if (location.origin !== homologacao || location.pathname.replace(/\/$/, "") !== 
 ```
 
 **Validação**. Sintaxe do JavaScript e teste no Chrome em desktop e celular com uma página controlada baseada nos elementos do catálogo. Foram conferidos os vínculos de Compras e estrutura e de TOTVS, o respeito aos cartões disponíveis na sessão, a ação nativa de abertura, a busca, os favoritos e a restrição ao HML.
+
+## 07/12/2026 — Abertura direta quando há um único aplicativo disponível
+
+**Problema**. A seleção de um assunto exigia um segundo clique mesmo quando a sessão tinha acesso a um único aplicativo relacionado.
+
+**Correção**. O clique no assunto abre a opção única pela ação Solicitar nativa. Quando existem vários aplicativos mapeados, o script aguarda a atualização do catálogo antes de decidir. O fluxo continua exibindo uma lista com duas ou mais opções. Abertura por link direto, recarga e histórico apenas mostram o assunto.
+
+**Antes**. Categoria → assunto → único cartão → formulário.
+
+**Depois**. Categoria → assunto → formulário, quando há uma única opção disponível para o perfil.
+
+```js
+if (abrirOpcaoUnica && acoesAtuais.size === 1 && !catalogoOcupado &&
+    (assunto.aplicativos.length === 1 || catalogoEstavel)) {
+  abrirAplicativo(acoesAtuais.keys().next().value);
+}
+```
+
+**Validação**. Teste no Chrome para Vaga e admissão, perfil com acesso a apenas uma opção de assunto com múltiplos vínculos, carregamento de uma segunda opção, assunto indisponível, clique manual, retorno e recarga.
