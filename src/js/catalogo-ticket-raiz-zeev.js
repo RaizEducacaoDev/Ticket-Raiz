@@ -254,6 +254,8 @@
     let estado = null;
     let selecionandoTodos = false;
     let atualizarQuadro = 0;
+    let aguardarCatalogo = 0;
+    let abrirOpcaoUnica = false;
     let acoesAtuais = new Map();
     let assinatura = "";
 
@@ -317,7 +319,18 @@
       return estado && categorias[estado.chave].assuntos.find((item) => item.id === estado.assunto);
     }
 
-    function mostrarAplicativos() {
+    function abrirAplicativo(id) {
+      const acao = acoesAtuais.get(id)?.acao;
+      if (!acao?.isConnected || !resultados.contains(acao)) {
+        atualizarAplicativos();
+        return;
+      }
+      abrirOpcaoUnica = false;
+      clearTimeout(aguardarCatalogo);
+      acao.click();
+    }
+
+    function mostrarAplicativos(catalogoEstavel = false) {
       const assunto = assuntoAtual();
       const grade = painel.querySelector(".raiz-cartoes");
       if (!assunto || !grade) return;
@@ -334,6 +347,14 @@
         if (iguais.length === 1) acoesAtuais.set(id, { ...iguais[0], descricao });
       }
 
+      const catalogoOcupado = resultados.matches('[aria-busy="true"]') ||
+        resultados.querySelector('[aria-busy="true"]');
+      if (acoesAtuais.size > 1) abrirOpcaoUnica = false;
+      if (abrirOpcaoUnica && acoesAtuais.size === 1 && !catalogoOcupado &&
+          (assunto.aplicativos.length === 1 || catalogoEstavel)) {
+        abrirAplicativo(acoesAtuais.keys().next().value);
+      }
+
       const assinaturaNova = JSON.stringify([...acoesAtuais].map(([id, app]) => [id, app.titulo, app.versao]));
       if (assinatura === assinaturaNova) return;
       assinatura = assinaturaNova;
@@ -344,23 +365,29 @@
         : "Nenhum aplicativo deste assunto está disponível no seu catálogo.";
       grade.replaceChildren();
       for (const [id, app] of acoesAtuais) {
-        grade.append(cartao(app.titulo, app.descricao, () => {
-          const acao = acoesAtuais.get(id)?.acao;
-          if (acao?.isConnected && resultados.contains(acao)) acao.click();
-          else atualizarAplicativos();
-        }));
+        grade.append(cartao(app.titulo, app.descricao, () => abrirAplicativo(id)));
       }
     }
 
     function atualizarAplicativos() {
-      if (atualizarQuadro || !assuntoAtual()) return;
+      const assunto = assuntoAtual();
+      if (!assunto) return;
+      if (abrirOpcaoUnica && assunto.aplicativos.length > 1) {
+        // O Zeev pode refazer a lista ao selecionar Todos. Reavalie após a
+        // última mudança para não abrir um cartão de uma lista intermediária.
+        clearTimeout(aguardarCatalogo);
+        aguardarCatalogo = setTimeout(() => mostrarAplicativos(true), 250);
+      }
+      if (atualizarQuadro) return;
       atualizarQuadro = requestAnimationFrame(() => {
         atualizarQuadro = 0;
         mostrarAplicativos();
       });
     }
 
-    function exibir(proximo, focar = false) {
+    function exibir(proximo, focar = false, acaoDoUsuario = false) {
+      clearTimeout(aguardarCatalogo);
+      abrirOpcaoUnica = acaoDoUsuario && Boolean(proximo?.assunto);
       estado = proximo;
       assinatura = "";
       acoesAtuais.clear();
@@ -403,7 +430,7 @@
       } else {
         for (const item of categoria.assuntos) {
           grade.append(cartao(item.nome, item.descricao,
-            () => navegar({ chave: estado.chave, assunto: item.id }), item.area));
+            () => navegar({ chave: estado.chave, assunto: item.id }, true), item.area));
         }
       }
 
@@ -428,12 +455,12 @@
       }
     }
 
-    function navegar(proximo) {
+    function navegar(proximo, acaoDoUsuario = false) {
       const hash = proximo
         ? prefixoRota + proximo.chave + (proximo.assunto ? "/" + proximo.assunto : "")
         : "";
       history.pushState(history.state, "", location.pathname + location.search + hash);
-      exibir(proximo, true);
+      exibir(proximo, true, acaoDoUsuario);
     }
 
     function voltarAoZeev() {
@@ -468,7 +495,16 @@
     }, true);
 
     const observarLista = new MutationObserver(atualizarAplicativos);
-    observarLista.observe(resultados, { childList: true, subtree: true, characterData: true, attributes: true });
+    observarLista.observe(resultados, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: [
+        "aria-busy", "aria-disabled", "aria-hidden", "aria-label", "disabled", "hidden",
+        "data-flow-id", "data-flowid", "data-application-id", "title"
+      ]
+    });
 
     function sincronizarUrl() {
       if (selecionandoTodos) return;
