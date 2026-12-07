@@ -2,12 +2,39 @@
   "use strict";
 
   const homologacao = "https://hmlraizeducacao.zeev.it";
+  if (location.origin !== homologacao) return;
+
+  const scriptUrl = document.currentScript?.src;
+
+  function restaurarLogotipo() {
+    const link = document.querySelector("#dockLogoHome");
+    const logoNativo = new URL("/systemlogo.png", homologacao).href;
+    if (!scriptUrl || !link || getComputedStyle(link).backgroundImage !== `url("${logoNativo}")`) return;
+
+    const imagemNativa = new Image();
+    imagemNativa.addEventListener("error", () => {
+      const logoReserva = new URL("../img/ticket-raiz.png", scriptUrl).href;
+      const imagemReserva = new Image();
+      imagemReserva.addEventListener("load", () => {
+        link.style.backgroundImage = `url("${logoReserva}")`;
+      }, { once: true });
+      imagemReserva.src = logoReserva;
+    }, { once: true });
+    imagemNativa.src = logoNativo;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restaurarLogotipo, { once: true });
+  } else {
+    restaurarLogotipo();
+  }
+
   const caminhoCatalogo = "/my/services";
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
   const filtroCategorias = '[id^="teamFilters"]';
   const inicio = { inicio: true };
-  if (location.origin !== homologacao || location.pathname.replace(/\/$/, "") !== caminhoCatalogo) return;
+  if (location.pathname.replace(/\/$/, "") !== caminhoCatalogo) return;
 
   // O nome e a versão distinguem os aplicativos nativos com títulos iguais.
   const aplicativos = {
