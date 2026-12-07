@@ -627,7 +627,7 @@
           const botao = cartao(item.nome, item.descricao,
             () => navegar({ chave: estado.chave, assunto: item.id }, true), item.area);
           botao.dataset.raizAssunto = item.id;
-          const aviso = elemento("span", "raiz-disponibilidade", "Indisponível no seu catálogo");
+          const aviso = elemento("span", "raiz-disponibilidade", "Este aplicativo está indisponível para o seu perfil");
           aviso.hidden = true;
           botao.append(aviso);
           grade.append(botao);
