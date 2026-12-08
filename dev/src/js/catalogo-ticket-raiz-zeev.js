@@ -811,13 +811,23 @@
       if (label) observarFiltros.observe(label, { childList: true });
     }
 
-    function fecharSeletorNativo(controle) {
-      if (legado) return;
-      if (controle.closest("#teamFiltersMobile")) {
-        window.bootstrap?.Offcanvas.getInstance("#filterform")?.hide();
-      } else if (controle.closest("#teamPickerList")) {
+    function navegarPeloFiltro(controle, acao) {
+      if (!legado && controle.closest("#teamFiltersMobile")) {
+        const menu = document.getElementById("filterform");
+        const seletor = menu && window.bootstrap?.Offcanvas.getInstance(menu);
+        const abrindo = menu?.classList.contains("showing");
+        if (menu?.classList.contains("hiding")) return;
+        if (seletor && (abrindo || menu.classList.contains("show"))) {
+          // Espere o fechamento antes de acionar Todos no catálogo nativo.
+          menu.addEventListener("hidden.bs.offcanvas", acao, { once: true });
+          if (abrindo) menu.addEventListener("shown.bs.offcanvas", () => seletor.hide(), { once: true });
+          else seletor.hide();
+          return;
+        }
+      } else if (!legado && controle.closest("#teamPickerList")) {
         window.bootstrap?.Dropdown.getInstance("#teamPickerToggle")?.hide();
       }
+      acao();
     }
 
     function prepararListaCompleta() {
@@ -882,13 +892,11 @@
       if (chave) {
         evento.preventDefault();
         evento.stopImmediatePropagation();
-        fecharSeletorNativo(controle);
-        navegar({ chave });
+        navegarPeloFiltro(controle, () => navegar({ chave }));
       } else if (texto === "todos") {
         evento.preventDefault();
         evento.stopImmediatePropagation();
-        fecharSeletorNativo(controle);
-        abrirCategorias();
+        navegarPeloFiltro(controle, abrirCategorias);
       } else if (texto === "favoritos" || texto === "performance" ||
           controle.hasAttribute(legado ? "data-permalink" : "data-filter")) {
         filtroNativoTodos = false;
