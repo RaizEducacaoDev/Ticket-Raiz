@@ -200,3 +200,17 @@ const resultados = document.querySelector(legado ? "#containerRequests" : "#apps
 ```
 
 **Validação**. O teste em navegador isolado verificou as larguras de 1440 px e 390 px, o foco pelo teclado, a pesquisa por Enter e pela lupa e o retorno às categorias depois de limpar o campo.
+
+## 08/12/2026 — Turquesa da logo nos detalhes do catálogo HML
+
+**Motivo**. Alinhar os acabamentos dos cartões e da busca do Ticket Raiz à identidade visual da logo.
+
+**Antes**. A faixa lateral dos cartões usava o verde `#93c2ab`.
+
+**Depois**. A faixa lateral e as bordas ao passar o cursor usam o turquesa `#7ac5bf`, extraído da logo oficial. As setas, a lupa e o contorno de foco usam tons de turquesa com contraste adequado em superfícies claras e escuras.
+
+```css
+--raiz-destaque: #185e5a;
+--raiz-destaque-suave: #e5f5f3;
+--raiz-hover: #7ac5bf;
+```
