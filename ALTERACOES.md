@@ -301,3 +301,13 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 **Antes**. Um assunto encaminhava para os aplicativos 154, 157 e 234.
 
 **Depois**. Alterar vencimento abre o aplicativo 154. Corrigir lançamento e ajustar plano de pagamento abrem o 157. Dar baixa em pagamento e vincular nota de crédito abrem o 234. O link anterior de **Mensalidades e lançamentos** leva aos assuntos de **Alunos e famílias**.
+
+## 08/12/2026 — Títulos de plano de pagamento, baixa e nota de crédito no Zeev HML
+
+**Motivo**. Usar os títulos e as descrições aprovados para os três cartões de **Alunos e famílias**.
+
+| Antes | Depois | Formulário |
+| --- | --- | --- |
+| Ajustar plano de pagamento | Alterar o plano de pagamento da família | 157 |
+| Dar baixa em um pagamento | Registrar um pagamento já realizado | 234 |
+| Vincular uma nota de crédito | Aplicar uma nota de crédito a uma cobrança | 234 |
