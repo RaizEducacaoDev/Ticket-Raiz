@@ -250,3 +250,17 @@ color: #2e1a04;
 background-color: #f08700;
 border-color: #f08700;
 ```
+
+## 08/12/2026 — Laranja suave nos filtros selecionados do Zeev HML
+
+**Motivo**. Suavizar a cor do filtro selecionado no catálogo atual do Zeev.
+
+**Antes**. Fundo e borda usavam o laranja intenso `#f08700`.
+
+**Depois**. O filtro selecionado usa fundo laranja claro, borda suave e texto escuro.
+
+```css
+color: #63380f;
+background-color: #fff3e3;
+border-color: #f4d5ad;
+```

@@ -255,9 +255,9 @@
 #teamFiltersMobile .filter-link-item.is-active,
 #teamPickerToggle.is-active,
 #teamPickerList .team-picker-item.active {
-  color: #2e1a04;
-  background-color: #f08700;
-  border-color: #f08700;
+  color: #63380f;
+  background-color: #fff3e3;
+  border-color: #f4d5ad;
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
