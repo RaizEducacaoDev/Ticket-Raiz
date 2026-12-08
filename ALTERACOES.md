@@ -226,3 +226,13 @@ const resultados = document.querySelector(legado ? "#containerRequests" : "#apps
 **Depois**. `refletirFiltroAtual()` sincroniza os controles ao trocar de tela e após a reconstrução dos filtros pelo Zeev.
 
 **Validação**. Em navegador isolado, foram testados Todos, Favoritos, Financeiro, Compras e estrutura, busca, histórico e redimensionamento. O seletor Mais times foi testado por clique e teclado, com verificação adicional do menu do celular e dos aplicativos de TOTVS nos dois layouts.
+
+## 08/12/2026 — Fechamento do menu de filtros no celular
+
+**Problema**. A escolha de uma categoria podia acionar o filtro Todos durante a transição de fechamento do menu. No teste da versão publicada, o menu ficou aberto após a escolha de Compras e estrutura.
+
+**Correção**. A navegação da categoria escolhida no menu móvel aguarda o evento nativo de fechamento do painel. O filtro Todos é acionado depois da transição.
+
+**Antes**. Fechamento do painel e navegação aconteciam na mesma ação, sem aguardar a transição do Zeev.
+
+**Depois**. `menu.addEventListener("hidden.bs.offcanvas", acao, { once: true })`.
