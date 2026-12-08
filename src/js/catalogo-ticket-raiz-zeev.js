@@ -179,11 +179,11 @@
   --raiz-texto: #253446;
   --raiz-secundario: #536477;
   --raiz-superficie: #fff;
-  --raiz-superficie-suave: #f6fbf8;
+  --raiz-superficie-suave: #f2faf9;
   --raiz-borda: #dbe4e7;
-  --raiz-destaque: #14664d;
-  --raiz-destaque-suave: #e9f6ef;
-  --raiz-hover: #93c2ab;
+  --raiz-destaque: #185e5a;
+  --raiz-destaque-suave: #e5f5f3;
+  --raiz-hover: #7ac5bf;
   --raiz-sombra: 0 2px 5px rgb(31 57 67 / 5%);
 }
 #raiz-catalogo-escolas {
@@ -194,11 +194,10 @@
   --raiz-texto: #e7eef4;
   --raiz-secundario: #afbeca;
   --raiz-superficie: #242e37;
-  --raiz-superficie-suave: #243631;
+  --raiz-superficie-suave: #213735;
   --raiz-borda: #3c4c57;
-  --raiz-destaque: #a3e2c0;
-  --raiz-destaque-suave: #29483d;
-  --raiz-hover: #599b7e;
+  --raiz-destaque: #7ac5bf;
+  --raiz-destaque-suave: #284543;
   --raiz-sombra: 0 2px 5px rgb(0 0 0 / 18%);
 }
 #containerSearch[data-raiz-busca-legada] {
