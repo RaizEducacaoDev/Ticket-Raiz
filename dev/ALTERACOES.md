@@ -214,3 +214,15 @@ const resultados = document.querySelector(legado ? "#containerRequests" : "#apps
 --raiz-destaque-suave: #e5f5f3;
 --raiz-hover: #7ac5bf;
 ```
+
+## 08/12/2026 — Destaque do filtro no catálogo atual do Zeev HML
+
+**Problema**. Ao abrir os assuntos de uma categoria, a barra podia continuar destacando o filtro nativo anterior. O caso observado foi Compras e estrutura na tela com Financeiro marcado.
+
+**Correção**. A categoria exibida define o destaque e o `aria-current` no desktop e no menu do celular. Quando a categoria fica em **Mais times**, esse botão sinaliza a seleção e a opção é marcada no menu. **Favoritos** e os outros filtros nativos assumem o destaque ao abrir suas listas. A lista completa continua disponível para encontrar aplicativos de outros times vinculados aos assuntos.
+
+**Antes**. O clique abria os assuntos sem atualizar a indicação visual do filtro.
+
+**Depois**. `refletirFiltroAtual()` sincroniza os controles ao trocar de tela e após a reconstrução dos filtros pelo Zeev.
+
+**Validação**. Em navegador isolado, foram testados Todos, Favoritos, Financeiro, Compras e estrutura, busca, histórico e redimensionamento. O seletor Mais times foi testado por clique e teclado, com verificação adicional do menu do celular e dos aplicativos de TOTVS nos dois layouts.

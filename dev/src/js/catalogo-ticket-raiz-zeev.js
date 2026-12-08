@@ -37,7 +37,7 @@
   const endereco = janelaDaRota.location;
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
-  const filtroCategorias = legado ? "#containerTeams" : '[id^="teamFilters"]';
+  const filtroCategorias = legado ? "#containerTeams" : '#teamFiltersDesktop, #teamFiltersMobile, #teamPickerList';
   const seletorBusca = legado ? "#txtSearch" : "#appSearchInput";
   const inicio = { inicio: true };
 
@@ -250,6 +250,11 @@
 #containerSearch[data-raiz-busca-legada] #btnSearch:focus-visible {
   outline: 2px solid var(--raiz-destaque);
   outline-offset: -2px;
+}
+#teamPickerToggle.is-active {
+  color: var(--bs-primary-emphasis);
+  background-color: var(--bs-primary-bg-subtle);
+  border-color: var(--bs-primary-border-subtle);
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
@@ -469,8 +474,8 @@
     // O catálogo legado é renderizado no documento interno de #dockLegacyFrame.
     if (legado && document.getElementById("dockLegacyFrame")) return true;
     const resultados = document.querySelector(legado ? "#containerRequests" : "#appsResultsPane");
-    const filtros = document.querySelector(filtroCategorias);
-    if (!resultados || !filtros) return false;
+    const filtros = document.querySelectorAll(filtroCategorias);
+    if (!resultados || !filtros.length) return false;
     if (document.getElementById(idPainel)) return true;
     const vazioLegado = legado ? document.getElementById("containerEmpty") : null;
     const maisLegado = legado ? document.getElementById("btnShowMore") : null;
@@ -498,6 +503,8 @@
     let estado = null;
     let selecionandoTodos = false;
     let filtroNativoTodos = Boolean(estadoDaUrl());
+    let filtroVisualGerenciado = false;
+    let seletorDesktopDestacado = false;
     let buscaLegadaPendente = false;
     let atualizarQuadro = 0;
     let aguardarCatalogo = 0;
@@ -700,6 +707,7 @@
       resultados.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
       vazioLegado?.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
       maisLegado?.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
+      refletirFiltroAtual();
       if (!estado) return;
 
       if (estado.inicio) {
@@ -760,9 +768,56 @@
     }
 
     function todosNativo() {
-      const seletor = ["button", "a", '[role="button"]'].map((tipo) => `${filtroCategorias} ${tipo}`).join(", ");
+      const seletor = `:is(${filtroCategorias}) :is(${seletoresAcao})`;
       const controles = document.querySelectorAll(seletor);
       return Array.from(controles).find((controle) => normalizar(rotuloControle(controle)) === "todos");
+    }
+
+    function refletirFiltroAtual() {
+      if (legado || (!estado && !filtroVisualGerenciado)) return;
+      const nome = estado?.chave ? categorias[estado.chave].nome : null;
+      const rotulo = nome ? normalizar(nome) : null;
+      let ocultoNoDesktop = false;
+      // A lista nativa fica em Todos para localizar aplicativos de outros times.
+      // A barra e o rótulo do celular refletem a tela exibida pelo catálogo.
+      for (const controle of document.querySelectorAll(`:is(${filtroCategorias}) [data-filter]`)) {
+        const ativo = rotulo ? normalizar(rotuloControle(controle)) === rotulo : controle.dataset.filter === "all";
+        controle.classList.toggle(controle.matches(".team-picker-item") ? "active" : "is-active", ativo);
+        if (ativo && controle.getAttribute("aria-current") !== "true") controle.setAttribute("aria-current", "true");
+        if (!ativo) controle.removeAttribute("aria-current");
+        if (ativo && controle.hidden && controle.closest("#teamFiltersDesktop")) ocultoNoDesktop = true;
+      }
+      const label = document.getElementById("appsActiveFilterLabel");
+      const texto = nome || "Todos";
+      if (label && label.textContent !== texto) label.textContent = texto;
+      const seletor = document.getElementById("teamPickerToggle");
+      if (seletor && (ocultoNoDesktop || seletorDesktopDestacado)) {
+        seletor.classList.toggle("is-active", ocultoNoDesktop);
+        if (ocultoNoDesktop) seletor.title = texto;
+        else seletor.removeAttribute("title");
+      }
+      seletorDesktopDestacado = ocultoNoDesktop;
+      filtroVisualGerenciado = Boolean(estado);
+    }
+
+    if (!legado) {
+      const observarFiltros = new MutationObserver(refletirFiltroAtual);
+      for (const filtro of filtros) {
+        observarFiltros.observe(filtro, {
+          childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-current", "hidden"]
+        });
+      }
+      const label = document.getElementById("appsActiveFilterLabel");
+      if (label) observarFiltros.observe(label, { childList: true });
+    }
+
+    function fecharSeletorNativo(controle) {
+      if (legado) return;
+      if (controle.closest("#teamFiltersMobile")) {
+        window.bootstrap?.Offcanvas.getInstance("#filterform")?.hide();
+      } else if (controle.closest("#teamPickerList")) {
+        window.bootstrap?.Dropdown.getInstance("#teamPickerToggle")?.hide();
+      }
     }
 
     function prepararListaCompleta() {
@@ -827,16 +882,27 @@
       if (chave) {
         evento.preventDefault();
         evento.stopImmediatePropagation();
+        fecharSeletorNativo(controle);
         navegar({ chave });
       } else if (texto === "todos") {
         evento.preventDefault();
         evento.stopImmediatePropagation();
+        fecharSeletorNativo(controle);
         abrirCategorias();
       } else if (texto === "favoritos" || texto === "performance" ||
-          (legado && controle.hasAttribute("data-permalink"))) {
+          controle.hasAttribute(legado ? "data-permalink" : "data-filter")) {
         filtroNativoTodos = false;
         voltarAoZeev();
       }
+    }, true);
+
+    if (!legado) document.addEventListener("keydown", (evento) => {
+      if (evento.key !== "Enter" || evento.target.id !== "teamPickerSearch") return;
+      const primeiro = document.querySelector("#teamPickerList .team-picker-item");
+      if (!primeiro) return;
+      evento.preventDefault();
+      evento.stopImmediatePropagation();
+      primeiro.click();
     }, true);
 
     function buscaPreenchida() {
