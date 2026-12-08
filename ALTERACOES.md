@@ -264,3 +264,16 @@ color: #63380f;
 background-color: #fff3e3;
 border-color: #f4d5ad;
 ```
+
+## 08/12/2026 — Escolha de paleta no catálogo atual do Zeev HML
+
+**Motivo**. Permitir que cada pessoa escolha entre o laranja suave e o verde-água da logo do Ticket Raiz.
+
+**Antes**. O filtro selecionado usava laranja suave e os detalhes dos cartões usavam verde-água.
+
+**Depois**. Um botão com ícone das duas cores, no canto superior direito, alterna a paleta do filtro selecionado e dos detalhes dos cartões. O laranja suave é a opção inicial. A preferência é gravada no navegador e reaplicada ao recarregar.
+
+```js
+catalogo.dataset.raizPaleta = paleta;
+localStorage.setItem(chave, paleta);
+```
