@@ -109,7 +109,11 @@
       nome: "Alunos e famílias",
       descricao: "Matrícula, mensalidades e atendimento às famílias.",
       assuntos: [
-        {"id": "mens", "nome": "Mensalidades e lançamentos", "descricao": "Alterar vencimento, corrigir parcelas ou registrar um pagamento de família.", "area": "Atendimento às Secretarias", "aplicativos": [[154, "Mudança na data de vencimento de uma ou mais parcelas."], [157, "Correção de lançamento ou do plano de pagamento, inclusive ajuste de parcela após desconto."], [234, "Pagamento da família a reconhecer ou nota de crédito a vincular."]]},
+        {"id": "vencimento", "nome": "Alterar vencimento de mensalidade", "descricao": "Solicitar uma nova data de vencimento para uma ou mais parcelas.", "area": "Atendimento às Secretarias", "aplicativos": [[154, "Mudança na data de vencimento de uma ou mais parcelas."]]},
+        {"id": "corrigir-lancamento", "nome": "Corrigir um lançamento de cobrança", "descricao": "Pedir a correção de um valor ou de uma parcela lançada incorretamente.", "area": "Atendimento às Secretarias", "aplicativos": [[157, "Correção de um lançamento ou de uma parcela."]]},
+        {"id": "ajustar-plano", "nome": "Ajustar plano de pagamento", "descricao": "Pedir um ajuste no plano da família, inclusive em parcelas após um desconto.", "area": "Atendimento às Secretarias", "aplicativos": [[157, "Ajuste no plano de pagamento."]]},
+        {"id": "baixa-pagamento", "nome": "Dar baixa em um pagamento", "descricao": "Pedir o reconhecimento de um pagamento que a família já fez.", "area": "Atendimento às Secretarias", "aplicativos": [[234, "Pagamento da família a reconhecer."]]},
+        {"id": "vincular-credito", "nome": "Vincular uma nota de crédito", "descricao": "Pedir a vinculação de uma nota de crédito à cobrança da família.", "area": "Atendimento às Secretarias", "aplicativos": [[234, "Nota de crédito a vincular."]]},
         {"id": "acordo", "nome": "Negociação de débitos", "descricao": "Solicitar acordo ou parcelamento de débito de uma família.", "area": "Cobrança", "aplicativos": [[120, "Solicitar acordo ou parcelamento de débito de uma família."]]},
         {"id": "cancel", "nome": "Cancelamento e devolução", "descricao": "Cancelar matrícula ou parcela, solicitar estorno ou restituição à família.", "area": "Atendimento às Secretarias", "aplicativos": [[293, "Cancelar matrícula ou parcela, solicitar estorno ou restituição à família."]]},
         {"id": "mais", "nome": "Mais Raiz e atividades extras", "descricao": "Ajustar vagas, grade, cobranças ou matrícula de uma atividade do Mais Raiz.", "area": "Comercial · Mais Raiz", "aplicativos": [[242, "Ajustar vagas, grade, cobranças ou matrícula de uma atividade do Mais Raiz."]]},
@@ -562,7 +566,9 @@
     const hash = endereco.hash;
     if (!hash || hash === "#todos") return inicio;
     if (hash.startsWith(prefixoRota)) {
-      const [chave, assunto, extra] = hash.slice(prefixoRota.length).split("/");
+      const [chave, assuntoDoLink, extra] = hash.slice(prefixoRota.length).split("/");
+      // O link anterior de Mensalidades e lançamentos abre os assuntos de Alunos e famílias.
+      const assunto = chave === "alunos_e_familias" && assuntoDoLink === "mens" ? undefined : assuntoDoLink;
       const categoria = Object.hasOwn(categorias, chave) ? categorias[chave] : null;
       if (!categoria || extra !== undefined || (assunto && !categoria.assuntos.some((item) => item.id === assunto))) return null;
       return { chave, assunto };

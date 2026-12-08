@@ -291,3 +291,13 @@ localStorage.setItem(chave, paleta);
 ```js
 document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 ```
+
+## 08/12/2026 — Assuntos de mensalidades e lançamentos no Zeev HML
+
+**Problema**. O cartão **Mensalidades e lançamentos** abria uma etapa com três aplicativos para o usuário escolher.
+
+**Correção**. A categoria **Alunos e famílias** apresenta cinco assuntos que descrevem a necessidade da família ou da secretaria. Cada cartão abre diretamente a ação **Solicitar** do aplicativo correspondente, conforme o acesso do perfil.
+
+**Antes**. Um assunto encaminhava para os aplicativos 154, 157 e 234.
+
+**Depois**. Alterar vencimento abre o aplicativo 154. Corrigir lançamento e ajustar plano de pagamento abrem o 157. Dar baixa em pagamento e vincular nota de crédito abrem o 234. O link anterior de **Mensalidades e lançamentos** leva aos assuntos de **Alunos e famílias**.
