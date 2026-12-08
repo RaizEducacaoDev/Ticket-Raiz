@@ -179,11 +179,11 @@
   --raiz-texto: #253446;
   --raiz-secundario: #536477;
   --raiz-superficie: #fff;
-  --raiz-superficie-suave: #f2faf9;
+  --raiz-superficie-suave: var(--raiz-paleta-superficie, #f2faf9);
   --raiz-borda: #dbe4e7;
-  --raiz-destaque: #185e5a;
-  --raiz-destaque-suave: #e5f5f3;
-  --raiz-hover: #7ac5bf;
+  --raiz-destaque: var(--raiz-paleta-texto, #185e5a);
+  --raiz-destaque-suave: var(--raiz-paleta-fundo, #e5f5f3);
+  --raiz-hover: var(--raiz-paleta-detalhe, #7ac5bf);
   --raiz-sombra: 0 2px 5px rgb(31 57 67 / 5%);
 }
 #raiz-catalogo-escolas {
@@ -194,10 +194,10 @@
   --raiz-texto: #e7eef4;
   --raiz-secundario: #afbeca;
   --raiz-superficie: #242e37;
-  --raiz-superficie-suave: #213735;
+  --raiz-superficie-suave: var(--raiz-paleta-superficie, #213735);
   --raiz-borda: #3c4c57;
-  --raiz-destaque: #7ac5bf;
-  --raiz-destaque-suave: #284543;
+  --raiz-destaque: var(--raiz-paleta-texto, #7ac5bf);
+  --raiz-destaque-suave: var(--raiz-paleta-fundo, #284543);
   --raiz-sombra: 0 2px 5px rgb(0 0 0 / 18%);
 }
 #containerSearch[data-raiz-busca-legada] {
@@ -255,9 +255,69 @@
 #teamFiltersMobile .filter-link-item.is-active,
 #teamPickerToggle.is-active,
 #teamPickerList .team-picker-item.active {
-  color: #63380f;
-  background-color: #fff3e3;
-  border-color: #f4d5ad;
+  color: var(--raiz-paleta-texto, #63380f);
+  background-color: var(--raiz-paleta-fundo, #fff3e3);
+  border-color: var(--raiz-paleta-borda, #f4d5ad);
+}
+[data-raiz-paleta="laranja"] {
+  --raiz-paleta-texto: #63380f;
+  --raiz-paleta-fundo: #fff3e3;
+  --raiz-paleta-borda: #f4d5ad;
+  --raiz-paleta-superficie: #fff9f1;
+  --raiz-paleta-detalhe: #e8ad73;
+}
+[data-raiz-paleta="verde"] {
+  --raiz-paleta-texto: #185e5a;
+  --raiz-paleta-fundo: #e5f5f3;
+  --raiz-paleta-borda: #a9d8d3;
+  --raiz-paleta-superficie: #f2faf9;
+  --raiz-paleta-detalhe: #7ac5bf;
+}
+:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="laranja"] {
+  --raiz-paleta-texto: #ffd7ae;
+  --raiz-paleta-fundo: #4a3020;
+  --raiz-paleta-borda: #855c3a;
+  --raiz-paleta-superficie: #382b23;
+  --raiz-paleta-detalhe: #e8ad73;
+}
+:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="verde"] {
+  --raiz-paleta-texto: #7ac5bf;
+  --raiz-paleta-fundo: #284543;
+  --raiz-paleta-borda: #4c7974;
+  --raiz-paleta-superficie: #213735;
+}
+[data-raiz-area-paleta] { position: relative; }
+[data-raiz-saudacao-paleta] { padding-inline: 3rem; }
+.raiz-alternar-paleta {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--raiz-paleta-borda);
+  border-radius: .8rem;
+  background: var(--raiz-paleta-fundo);
+  cursor: pointer;
+}
+.raiz-alternar-paleta::before {
+  content: "";
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  border: 1px solid var(--raiz-paleta-texto);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f08700 50%, #7ac5bf 50%);
+}
+.raiz-alternar-paleta:hover { border-color: var(--raiz-paleta-texto); }
+.raiz-alternar-paleta:focus-visible {
+  outline: 2px solid var(--raiz-paleta-texto);
+  outline-offset: 2px;
+}
+@media (min-width: 1200px) {
+  .raiz-alternar-paleta { inset-block-start: 1.5rem; }
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
@@ -458,6 +518,44 @@
       controle.getAttribute("title") || controle.textContent || "";
   }
 
+  function montarAlternanciaDePaleta(resultados) {
+    const catalogo = resultados.closest(".my-services");
+    const area = resultados.closest(".container-xxl");
+    if (!catalogo || !area) return;
+
+    const chave = "ticket-raiz-paleta-catalogo";
+    let paleta = "laranja";
+    try {
+      if (localStorage.getItem(chave) === "verde") paleta = "verde";
+    } catch {
+      // A alternância também funciona quando o navegador bloqueia o armazenamento.
+    }
+
+    const botao = elemento("button", "raiz-alternar-paleta");
+    botao.type = "button";
+    botao.setAttribute("aria-label", "Usar paleta verde-água");
+    function aplicarPaleta() {
+      const verde = paleta === "verde";
+      catalogo.dataset.raizPaleta = paleta;
+      botao.setAttribute("aria-pressed", String(verde));
+      botao.title = verde ? "Alternar para laranja suave" : "Alternar para verde-água";
+    }
+
+    botao.addEventListener("click", () => {
+      paleta = paleta === "verde" ? "laranja" : "verde";
+      aplicarPaleta();
+      try {
+        localStorage.setItem(chave, paleta);
+      } catch {
+        // A escolha continua ativa nesta página.
+      }
+    });
+    area.setAttribute("data-raiz-area-paleta", "");
+    area.querySelector("h2.truncate")?.setAttribute("data-raiz-saudacao-paleta", "");
+    aplicarPaleta();
+    area.prepend(botao);
+  }
+
   function estadoDaUrl() {
     const hash = endereco.hash;
     if (!hash || hash === "#todos") return inicio;
@@ -486,6 +584,7 @@
     const css = elemento("style", null, estilo);
     document.head.append(css);
 
+    if (!legado) montarAlternanciaDePaleta(resultados);
     if (legado) {
       const busca = document.getElementById("containerSearch");
       busca?.setAttribute("data-raiz-busca-legada", "");
