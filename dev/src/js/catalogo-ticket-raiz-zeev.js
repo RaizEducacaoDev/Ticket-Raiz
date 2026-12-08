@@ -251,10 +251,13 @@
   outline: 2px solid var(--raiz-destaque);
   outline-offset: -2px;
 }
-#teamPickerToggle.is-active {
-  color: var(--bs-primary-emphasis);
-  background-color: var(--bs-primary-bg-subtle);
-  border-color: var(--bs-primary-border-subtle);
+#teamFiltersDesktop .filter-pill.is-active,
+#teamFiltersMobile .filter-link-item.is-active,
+#teamPickerToggle.is-active,
+#teamPickerList .team-picker-item.active {
+  color: #2e1a04;
+  background-color: #f08700;
+  border-color: #f08700;
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
