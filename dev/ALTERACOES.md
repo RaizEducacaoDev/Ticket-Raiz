@@ -277,3 +277,17 @@ border-color: #f4d5ad;
 catalogo.dataset.raizPaleta = paleta;
 localStorage.setItem(chave, paleta);
 ```
+
+## 08/12/2026 — Paleta no contador de Executar tarefas em HML
+
+**Problema**. O contador ao lado de **Executar tarefas** continuava com a cor padrão do Zeev ao alternar a paleta do catálogo.
+
+**Correção**. O contador usa as mesmas cores do filtro selecionado. A quantidade e sua atualização continuam sob controle do Zeev.
+
+**Antes**. O contador sempre aparecia em verde.
+
+**Depois**. A paleta selecionada em **Iniciar aplicativos** é aplicada ao contador no menu lateral.
+
+```js
+document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
+```

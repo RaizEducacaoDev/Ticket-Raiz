@@ -254,7 +254,8 @@
 #teamFiltersDesktop .filter-pill.is-active,
 #teamFiltersMobile .filter-link-item.is-active,
 #teamPickerToggle.is-active,
-#teamPickerList .team-picker-item.active {
+#teamPickerList .team-picker-item.active,
+#myTasks[data-raiz-paleta] .tasks-total-count {
   color: var(--raiz-paleta-texto, #63380f);
   background-color: var(--raiz-paleta-fundo, #fff3e3);
   border-color: var(--raiz-paleta-borda, #f4d5ad);
@@ -537,6 +538,7 @@
     function aplicarPaleta() {
       const verde = paleta === "verde";
       catalogo.dataset.raizPaleta = paleta;
+      document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
       botao.setAttribute("aria-pressed", String(verde));
       botao.title = verde ? "Alternar para laranja suave" : "Alternar para verde-água";
     }
