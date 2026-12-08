@@ -236,3 +236,17 @@ const resultados = document.querySelector(legado ? "#containerRequests" : "#apps
 **Antes**. Fechamento do painel e navegação aconteciam na mesma ação, sem aguardar a transição do Zeev.
 
 **Depois**. `menu.addEventListener("hidden.bs.offcanvas", acao, { once: true })`.
+
+## 08/12/2026 — Laranja da logo no filtro selecionado do Zeev HML
+
+**Motivo**. Usar a cor da logo do Ticket Raiz para indicar o filtro selecionado no catálogo atual.
+
+**Antes**. Os filtros selecionados usavam o verde do tema nativo.
+
+**Depois**. Os filtros selecionados no computador, no menu do celular e no seletor Mais times usam o laranja `#f08700`, extraído da logo, com texto escuro.
+
+```css
+color: #2e1a04;
+background-color: #f08700;
+border-color: #f08700;
+```
