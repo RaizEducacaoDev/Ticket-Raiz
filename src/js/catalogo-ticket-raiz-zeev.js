@@ -4,7 +4,56 @@
   const homologacao = "https://hmlraizeducacao.zeev.it";
   if (location.origin !== homologacao) return;
 
+  const caminho = location.pathname.replace(/\/$/, "");
   const scriptUrl = document.currentScript?.src;
+  const chavePaleta = "ticket-raiz-paleta-catalogo";
+  function lerPaleta(padrao = "laranja") {
+    try {
+      return localStorage.getItem(chavePaleta) === "verde" ? "verde" : "laranja";
+    } catch {
+      return padrao;
+    }
+  }
+  let paleta = lerPaleta();
+
+  const estiloPaleta = `
+[data-raiz-paleta="laranja"] {
+  --raiz-paleta-texto: #63380f;
+  --raiz-paleta-fundo: #fff3e3;
+  --raiz-paleta-borda: #f4d5ad;
+  --raiz-paleta-superficie: #fff9f1;
+  --raiz-paleta-detalhe: #e8ad73;
+}
+[data-raiz-paleta="verde"] {
+  --raiz-paleta-texto: #185e5a;
+  --raiz-paleta-fundo: #e5f5f3;
+  --raiz-paleta-borda: #a9d8d3;
+  --raiz-paleta-superficie: #f2faf9;
+  --raiz-paleta-detalhe: #7ac5bf;
+}
+:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="laranja"] {
+  --raiz-paleta-texto: #ffd7ae;
+  --raiz-paleta-fundo: #4a3020;
+  --raiz-paleta-borda: #855c3a;
+  --raiz-paleta-superficie: #382b23;
+  --raiz-paleta-detalhe: #e8ad73;
+}
+:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="verde"] {
+  --raiz-paleta-texto: #7ac5bf;
+  --raiz-paleta-fundo: #284543;
+  --raiz-paleta-borda: #4c7974;
+  --raiz-paleta-superficie: #213735;
+}
+#myTasks[data-raiz-paleta] .tasks-total-count {
+  color: var(--raiz-paleta-texto);
+  background-color: var(--raiz-paleta-fundo);
+  border-color: var(--raiz-paleta-borda);
+}
+`;
+
+  function atualizarPaletaDoContador() {
+    document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
+  }
 
   function restaurarLogotipo() {
     const link = document.querySelector("#dockLogoHome");
@@ -23,13 +72,29 @@
     imagemNativa.src = logoNativo;
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", restaurarLogotipo, { once: true });
-  } else {
+  function prepararDock() {
     restaurarLogotipo();
+    if (!document.getElementById("myTasks") && caminho !== "/my/services") return;
+    if (!document.getElementById("raiz-estilo-paleta")) {
+      const css = document.createElement("style");
+      css.id = "raiz-estilo-paleta";
+      css.textContent = estiloPaleta;
+      document.head.append(css);
+    }
+    atualizarPaletaDoContador();
   }
 
-  const caminho = location.pathname.replace(/\/$/, "");
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", prepararDock, { once: true });
+  } else {
+    prepararDock();
+  }
+  window.addEventListener("pageshow", (evento) => {
+    if (!evento.persisted) return;
+    paleta = lerPaleta(paleta);
+    atualizarPaletaDoContador();
+  });
+
   const legado = caminho === "/my/services-legacy";
   if (!legado && caminho !== "/my/services") return;
 
@@ -272,39 +337,13 @@
 #teamFiltersDesktop .filter-pill.is-active,
 #teamFiltersMobile .filter-link-item.is-active,
 #teamPickerToggle.is-active,
-#teamPickerList .team-picker-item.active,
-#myTasks[data-raiz-paleta] .tasks-total-count {
+#teamPickerList .team-picker-item.active {
   color: var(--raiz-paleta-texto, #63380f);
   background-color: var(--raiz-paleta-fundo, #fff3e3);
   border-color: var(--raiz-paleta-borda, #f4d5ad);
 }
-[data-raiz-paleta="laranja"] {
-  --raiz-paleta-texto: #63380f;
-  --raiz-paleta-fundo: #fff3e3;
-  --raiz-paleta-borda: #f4d5ad;
-  --raiz-paleta-superficie: #fff9f1;
-  --raiz-paleta-detalhe: #e8ad73;
-}
-[data-raiz-paleta="verde"] {
-  --raiz-paleta-texto: #185e5a;
-  --raiz-paleta-fundo: #e5f5f3;
-  --raiz-paleta-borda: #a9d8d3;
-  --raiz-paleta-superficie: #f2faf9;
-  --raiz-paleta-detalhe: #7ac5bf;
-}
-:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="laranja"] {
-  --raiz-paleta-texto: #ffd7ae;
-  --raiz-paleta-fundo: #4a3020;
-  --raiz-paleta-borda: #855c3a;
-  --raiz-paleta-superficie: #382b23;
-  --raiz-paleta-detalhe: #e8ad73;
-}
-:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="verde"] {
-  --raiz-paleta-texto: #7ac5bf;
-  --raiz-paleta-fundo: #284543;
-  --raiz-paleta-borda: #4c7974;
-  --raiz-paleta-superficie: #213735;
-}
+.my-services .row:has(> .col-12 > .filters-nav-desktop-wrap) { display: none !important; }
+.my-services #mobileFilterTrigger { display: inline-flex !important; }
 [data-raiz-area-paleta] { position: relative; }
 [data-raiz-saudacao-paleta] { padding-inline: 3rem; }
 .raiz-alternar-paleta {
@@ -542,21 +581,13 @@
     const area = resultados.closest(".container-xxl");
     if (!catalogo || !area) return;
 
-    const chave = "ticket-raiz-paleta-catalogo";
-    let paleta = "laranja";
-    try {
-      if (localStorage.getItem(chave) === "verde") paleta = "verde";
-    } catch {
-      // A alternância também funciona quando o navegador bloqueia o armazenamento.
-    }
-
     const botao = elemento("button", "raiz-alternar-paleta");
     botao.type = "button";
     botao.setAttribute("aria-label", "Usar paleta verde-água");
     function aplicarPaleta() {
       const verde = paleta === "verde";
       catalogo.dataset.raizPaleta = paleta;
-      document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
+      atualizarPaletaDoContador();
       botao.setAttribute("aria-pressed", String(verde));
       botao.title = verde ? "Alternar para laranja suave" : "Alternar para verde-água";
     }
@@ -565,13 +596,18 @@
       paleta = paleta === "verde" ? "laranja" : "verde";
       aplicarPaleta();
       try {
-        localStorage.setItem(chave, paleta);
+        localStorage.setItem(chavePaleta, paleta);
       } catch {
         // A escolha continua ativa nesta página.
       }
     });
+    window.addEventListener("pageshow", (evento) => {
+      if (evento.persisted) aplicarPaleta();
+    });
     area.setAttribute("data-raiz-area-paleta", "");
     area.querySelector("h2.truncate")?.setAttribute("data-raiz-saudacao-paleta", "");
+    const filtro = area.querySelector("#mobileFilterTrigger");
+    if (filtro && !filtro.hasAttribute("aria-label")) filtro.setAttribute("aria-label", "Filtrar aplicativos");
     aplicarPaleta();
     area.prepend(botao);
   }
