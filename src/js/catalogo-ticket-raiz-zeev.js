@@ -154,10 +154,12 @@
     pessoas_e_carreira: {
       nome: "Pessoas e carreira",
       descricao: "Admissão, folha, movimentações e desenvolvimento.",
+      assuntosAnteriores: ["folha"],
       assuntos: [
         {"id": "vaga", "nome": "Vaga e admissão", "descricao": "Abrir uma vaga, acompanhar a seleção ou iniciar a admissão.", "area": "Pessoas e Cultura · Recrutamento e Seleção", "aplicativos": [[260, "Abrir uma vaga, acompanhar a seleção ou iniciar a admissão."]]},
         {"id": "mov", "nome": "Alteração de cargo, jornada ou unidade", "descricao": "Pedir promoção, transferência ou mudança de carga horária e gestor.", "area": "Pessoas e Cultura", "aplicativos": [[126, "Pedir promoção, transferência ou mudança de carga horária e gestor."]]},
-        {"id": "folha", "nome": "Folha, benefícios e documentos", "descricao": "Tratar pagamento, férias, benefícios e informe de rendimentos.", "area": "Departamento Pessoal", "aplicativos": [[125, "Folha, férias, benefícios e demais documentos do colaborador."], [272, "Dúvida ou solicitação específica sobre informe de rendimentos."]]},
+        {"id": "folha-beneficios", "nome": "Folha de pagamento, férias, benefícios e documentos", "descricao": "Solicite atendimento sobre folha de pagamento, férias, benefícios ou documentos do colaborador.", "area": "Departamento Pessoal", "aplicativos": [[125, "Folha, férias, benefícios e demais documentos do colaborador."]]},
+        {"id": "informe-rendimentos", "nome": "Pedir ajuda com o informe de rendimentos", "descricao": "Peça suporte ou tire dúvidas sobre seu informe de rendimentos.", "area": "Departamento Pessoal", "aplicativos": [[272, "Dúvida ou solicitação específica sobre informe de rendimentos."]]},
         {"id": "deslig", "nome": "Desligamento", "descricao": "Comunicar ou solicitar orientação sobre o desligamento de um colaborador.", "area": "Pessoas e Cultura", "aplicativos": [[372, "Comunicar ou solicitar orientação sobre o desligamento de um colaborador."]]},
         {"id": "educ", "nome": "Treinamento e desenvolvimento", "descricao": "Pedir capacitação para o time da escola.", "area": "Pessoas e Cultura · Educação Corporativa", "aplicativos": [[128, "Pedir capacitação para o time da escola."]]},
         {"id": "prem", "nome": "Pagamento de premiação", "descricao": "Solicitar o pagamento de bônus ou gratificação já identificada.", "area": "Pessoas e Cultura", "aplicativos": [[163, "Solicitar o pagamento de bônus ou gratificação já identificada."]]}
