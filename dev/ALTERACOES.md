@@ -328,3 +328,16 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 | Planejamento de captação e novas turmas | Planejar ações de captação | 216 |
 
 **Compatibilidade**. Os links dos três assuntos anteriores abrem a lista da categoria. A configuração `assuntosAnteriores` também mantém o comportamento do link `mens` em **Alunos e famílias**.
+
+## 09/12/2026 — Abertura direta dos formulários de folha e informe de rendimentos em HML
+
+**Problema**. Em **Pessoas e carreira**, o assunto **Folha, benefícios e documentos** abria uma etapa intermediária com dois aplicativos.
+
+**Correção**. Dois cartões passam a acionar diretamente o formulário disponível para o perfil.
+
+| Antes | Depois | Formulário |
+| --- | --- | --- |
+| Folha, benefícios e documentos | Folha de pagamento, férias, benefícios e documentos | 125 |
+| Folha, benefícios e documentos | Pedir ajuda com o informe de rendimentos | 272 |
+
+**Compatibilidade**. O link anterior, com identificador `folha`, abre a lista de assuntos de **Pessoas e carreira**.
