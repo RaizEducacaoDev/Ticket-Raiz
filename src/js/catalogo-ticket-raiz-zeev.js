@@ -109,7 +109,7 @@
         {"id": "bi", "nome": "Dados e relatórios (BI)", "descricao": "Pedir painel, extração, análise ou ajuste de indicador.", "area": "Transformação · BI", "aplicativos": [[266, "Pedir painel, extração, análise ou ajuste de indicador."]]},
         {"id": "score", "nome": "Scoreplan", "descricao": "Pedir criação ou alteração de acesso ao Scoreplan.", "area": "Equipe gestora do Scoreplan (TPEP)", "aplicativos": [[212, "Pedir criação ou alteração de acesso ao Scoreplan."]]},
         {"id": "codex", "nome": "Codex", "descricao": "Solicitar atendimento para acesso ao Codex corporativo.", "area": "Transformação", "aplicativos": [[312, "Solicitar atendimento para acesso ao Codex corporativo."]]},
-        {"id": "apps", "nome": "Outros sistemas e aplicativos", "descricao": "Pedir suporte a um sistema que não aparece entre as opções de Tecnologia.", "area": "TI · Sistemas", "aplicativos": [[269, "Sistema corporativo atendido por TI que não possui uma entrada própria no menu."], [334, "Suporte a um aplicativo externo atendido por Transformação. Informe o nome do aplicativo."]]}
+        {"id": "apps", "nome": "Pedir ajuda com um aplicativo externo", "descricao": "Informe qual aplicativo precisa de suporte e descreva o problema.", "area": "Transformação", "aplicativos": [[334, "Suporte a um aplicativo externo atendido por Transformação. Informe o nome do aplicativo."]]}
       ]
     },
     alunos_e_familias: {
