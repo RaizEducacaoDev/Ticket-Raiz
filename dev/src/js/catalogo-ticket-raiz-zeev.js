@@ -258,7 +258,8 @@
 
   const estilo = `
 #raiz-catalogo-escolas,
-#containerSearch[data-raiz-busca-legada] {
+#containerSearch[data-raiz-busca-legada],
+.my-services #filterform {
   --raiz-texto: #253446;
   --raiz-secundario: #536477;
   --raiz-superficie: #fff;
@@ -273,7 +274,7 @@
   color: var(--raiz-texto);
   margin: 1.2rem 0 2rem;
 }
-:is([data-bs-theme="dark"], [data-theme="dark"]) :is(#raiz-catalogo-escolas, #containerSearch[data-raiz-busca-legada]) {
+:is([data-bs-theme="dark"], [data-theme="dark"]) :is(#raiz-catalogo-escolas, #containerSearch[data-raiz-busca-legada], .my-services #filterform) {
   --raiz-texto: #e7eef4;
   --raiz-secundario: #afbeca;
   --raiz-superficie: #242e37;
@@ -335,7 +336,6 @@
   outline-offset: -2px;
 }
 #teamFiltersDesktop .filter-pill.is-active,
-#teamFiltersMobile .filter-link-item.is-active,
 #teamPickerToggle.is-active,
 #teamPickerList .team-picker-item.active {
   color: var(--raiz-paleta-texto, #63380f);
@@ -344,6 +344,105 @@
 }
 .my-services .row:has(> .col-12 > .filters-nav-desktop-wrap) { display: none !important; }
 .my-services #mobileFilterTrigger { display: inline-flex !important; }
+.my-services #filterform {
+  --bs-offcanvas-width: min(26rem, 100%);
+  color: var(--raiz-texto);
+  background: var(--raiz-superficie);
+  border-inline-start: 1px solid var(--raiz-borda);
+  box-shadow: -8px 0 28px rgb(20 40 55 / 12%);
+}
+.my-services #filterform .offcanvas-header {
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .85rem 1.15rem;
+  background: var(--raiz-superficie-suave);
+  border-block-end: 1px solid var(--raiz-borda);
+}
+.my-services #filterformLabel {
+  color: var(--raiz-texto);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.my-services #filterform .btn-close {
+  flex: none;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  margin: 0;
+  border-radius: .65rem;
+}
+.my-services #filterform .btn-close:hover { background-color: var(--raiz-borda); }
+.my-services #filterform .offcanvas-body {
+  padding: 1rem 1.15rem 1.25rem;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--raiz-borda) transparent;
+}
+#filterform #teamFiltersMobile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: .2rem .5rem;
+  width: 100%;
+  min-width: 0;
+}
+#filterform #teamFiltersMobile > * { grid-column: 1 / -1; }
+#filterform #teamFiltersMobile > .filter-link-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .55rem .65rem;
+  color: var(--raiz-texto);
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  text-decoration: none;
+  line-height: 1.35;
+}
+#filterform #teamFiltersMobile > .filter-link-item[hidden] { display: none; }
+#filterform #teamFiltersMobile > :is([data-filter="all"], [data-filter="favorites"]) {
+  grid-column: auto;
+  margin-block-end: .35rem;
+  background: var(--raiz-superficie);
+  border-color: var(--raiz-borda);
+  font-weight: 600;
+}
+#filterform #teamFiltersMobile > .filter-link-item:hover {
+  color: var(--raiz-destaque);
+  background: var(--raiz-superficie-suave);
+  border-color: var(--raiz-borda);
+}
+#filterform #teamFiltersMobile > .filter-link-item.is-active {
+  color: var(--raiz-destaque);
+  background: var(--raiz-destaque-suave);
+  border-color: var(--raiz-paleta-borda);
+  font-weight: 650;
+}
+#filterform #teamFiltersMobile > .filter-link-item.is-active::after {
+  content: "";
+  flex: 0 0 .45rem;
+  height: .7rem;
+  margin-inline-start: auto;
+  margin-inline-end: .2rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+.my-services #filterform :is(.btn-close, .filter-link-item):focus-visible {
+  outline: 2px solid var(--raiz-destaque);
+  outline-offset: -2px;
+}
+#filterform #teamFiltersMobile > h6 {
+  min-height: 1.75rem;
+  padding-inline: .7rem;
+  color: var(--raiz-secundario) !important;
+  font-size: .8rem;
+  font-weight: 650;
+}
+#filterform #teamFiltersMobile > hr {
+  border-color: var(--raiz-borda);
+  opacity: 1;
+}
 [data-raiz-area-paleta] { position: relative; }
 [data-raiz-saudacao-paleta] { padding-inline: 3rem; }
 .raiz-alternar-paleta {
@@ -608,6 +707,13 @@
     area.querySelector("h2.truncate")?.setAttribute("data-raiz-saudacao-paleta", "");
     const filtro = area.querySelector("#mobileFilterTrigger");
     if (filtro && !filtro.hasAttribute("aria-label")) filtro.setAttribute("aria-label", "Filtrar aplicativos");
+    const menuFiltro = catalogo.querySelector("#filterform");
+    const tituloFiltro = menuFiltro?.querySelector("#filterformLabel");
+    if (tituloFiltro) tituloFiltro.textContent = "Filtrar aplicativos";
+    menuFiltro?.addEventListener("hidden.bs.offcanvas", () => {
+      const foco = document.activeElement;
+      if (foco === document.body || menuFiltro.contains(foco)) filtro?.focus({ preventScroll: true });
+    });
     aplicarPaleta();
     area.prepend(botao);
   }
