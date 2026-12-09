@@ -373,3 +373,13 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 **Antes**. O estilo do contador carregava junto do catálogo. Os filtros ocupavam uma faixa separada no desktop.
 
 **Depois**. `prepararDock()` aplica o estilo do contador antes da verificação da rota do catálogo, e o evento `pageshow` reaplica a escolha salva ao restaurar uma página pelo histórico. O botão de filtros abre o menu compacto também no desktop.
+
+## 09/12/2026 — Painel de filtros do catálogo atual em HML
+
+**Problema**. O painel lateral de filtros dava o mesmo destaque aos atalhos e aos times, com pouca distinção visual da seleção.
+
+**Correção**. O painel nativo ganhou um cabeçalho **Filtrar aplicativos**, atalhos **Todos** e **Favoritos** lado a lado e realce de foco para o teclado. A opção selecionada combina um símbolo de confirmação com as cores da paleta escolhida. Os grupos e controles nativos do Zeev mantêm seus destinos.
+
+**Antes**. `#teamFiltersMobile .filter-link-item.is-active` recebia apenas as cores da paleta.
+
+**Depois**. `#filterform #teamFiltersMobile > .filter-link-item.is-active::after` mostra a marca de seleção, e o painel usa as mesmas cores dos cartões, inclusive no modo escuro.
