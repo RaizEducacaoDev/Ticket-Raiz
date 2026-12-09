@@ -382,4 +382,4 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 
 **Antes**. `#teamFiltersMobile .filter-link-item.is-active` recebia apenas as cores da paleta.
 
-**Depois**. `#filterform #teamFiltersMobile > .filter-link-item.is-active::after` mostra a marca de seleção, e o painel usa as mesmas cores dos cartões, inclusive no modo escuro.
+**Depois**. `#filterform #teamFiltersMobile > .filter-link-item.is-active::after` mostra a marca de seleção, e o painel usa as mesmas cores dos cartões, inclusive no modo escuro. Ao fechar o painel, `hidden.bs.offcanvas` devolve o foco ao botão de filtros quando ele ficaria no painel ou no corpo da página.

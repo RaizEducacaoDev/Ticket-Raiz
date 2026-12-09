@@ -352,6 +352,7 @@
   box-shadow: -8px 0 28px rgb(20 40 55 / 12%);
 }
 .my-services #filterform .offcanvas-header {
+  justify-content: space-between;
   gap: 1rem;
   padding: .85rem 1.15rem;
   background: var(--raiz-superficie-suave);
@@ -706,8 +707,13 @@
     area.querySelector("h2.truncate")?.setAttribute("data-raiz-saudacao-paleta", "");
     const filtro = area.querySelector("#mobileFilterTrigger");
     if (filtro && !filtro.hasAttribute("aria-label")) filtro.setAttribute("aria-label", "Filtrar aplicativos");
-    const tituloFiltro = catalogo.querySelector("#filterformLabel");
+    const menuFiltro = catalogo.querySelector("#filterform");
+    const tituloFiltro = menuFiltro?.querySelector("#filterformLabel");
     if (tituloFiltro) tituloFiltro.textContent = "Filtrar aplicativos";
+    menuFiltro?.addEventListener("hidden.bs.offcanvas", () => {
+      const foco = document.activeElement;
+      if (foco === document.body || menuFiltro.contains(foco)) filtro?.focus({ preventScroll: true });
+    });
     aplicarPaleta();
     area.prepend(botao);
   }
