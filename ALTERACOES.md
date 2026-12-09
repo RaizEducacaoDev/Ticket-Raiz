@@ -341,3 +341,15 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 | Folha, benefícios e documentos | Pedir ajuda com o informe de rendimentos | 272 |
 
 **Compatibilidade**. O link anterior, com identificador `folha`, abre a lista de assuntos de **Pessoas e carreira**.
+
+## 09/12/2026 — Abertura direta do suporte a aplicativos externos em HML
+
+**Problema**. Em **Tecnologia**, o cartão **Outros sistemas e aplicativos** oferecia dois formulários de equipes diferentes.
+
+**Correção**. O cartão **Pedir ajuda com um aplicativo externo** usa a descrição e a área exibida correspondentes ao atendimento de Transformação, com abertura direta do formulário 334.
+
+| Antes | Depois | Formulário |
+| --- | --- | --- |
+| Outros sistemas e aplicativos | Pedir ajuda com um aplicativo externo | [TRF] Suporte aos aplicativos externos (334) |
+
+**Compatibilidade**. O cartão mantém o identificador `apps`. O aplicativo 269 segue vinculado aos assuntos específicos de Sistemas.
