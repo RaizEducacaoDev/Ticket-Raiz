@@ -363,3 +363,13 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 | Pedir ajuda com um aplicativo externo | Pedir ajuda com IAprof ou Cowork | [TRF] Suporte aos aplicativos externos (334) |
 
 **Correção**. O cartão de **Tecnologia** cita os dois aplicativos no título e na descrição. O clique abre diretamente a ação **Solicitar** do formulário 334.
+
+## 09/12/2026 — Paleta na navegação e retirada da faixa de filtros em HML
+
+**Problema**. O contador de **Executar tarefas** voltava à cor padrão do Zeev ao sair de **Iniciar aplicativos**. No catálogo atual, a faixa horizontal repetia as categorias já exibidas nos cartões.
+
+**Correção**. O menu lateral usa a paleta salva ao carregar as páginas de homologação. O catálogo atual oculta a faixa horizontal e usa o botão nativo ao lado da busca para acesso ao menu de filtros, incluindo **Favoritos**.
+
+**Antes**. O estilo do contador carregava junto do catálogo. Os filtros ocupavam uma faixa separada no desktop.
+
+**Depois**. `prepararDock()` aplica o estilo do contador antes da verificação da rota do catálogo, e o evento `pageshow` reaplica a escolha salva ao restaurar uma página pelo histórico. O botão de filtros abre o menu compacto também no desktop.
