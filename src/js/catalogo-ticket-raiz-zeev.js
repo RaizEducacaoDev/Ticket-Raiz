@@ -94,7 +94,14 @@
       nome: "Tecnologia",
       descricao: "Sistemas, internet, equipamentos e dados.",
       assuntos: [
-        {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[269, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS.", "Treinamento totvs para as escolas"]]},
+        {
+          "id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas",
+          "pergunta": "O que você precisa fazer no TOTVS?",
+          "aplicativos": [
+            [269, "Preciso de permissão, uma tela apresenta erro ou algo que eu usava parou de funcionar.", "Pedir acesso ou resolver um erro"],
+            [131, "Consigo entrar no sistema e quero orientação para realizar uma atividade, como lançar notas.", "Aprender a fazer uma atividade"]
+          ]
+        },
         {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[269, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
         {"id": "portal", "nome": "Portal de Matrículas", "descricao": "Resolver um erro de acesso ou de envio no portal.", "area": "TI · Sistemas", "aplicativos": [[227, "Resolver um erro de acesso ou de envio no portal."]]},
         {"id": "infra", "nome": "Internet, acessos e equipamentos", "descricao": "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura.", "area": "TI · Infraestrutura", "aplicativos": [[410, "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura."]]},
@@ -848,7 +855,7 @@
       titulo.id = idPainel + "-titulo";
       titulo.tabIndex = -1;
       const introducao = elemento("p", "raiz-intro", assunto
-        ? "Escolha o aplicativo para abrir o formulário."
+        ? (assunto.pergunta ?? "Escolha o aplicativo para abrir o formulário.")
         : "Escolha o assunto da sua solicitação.");
       const grade = elemento("div", "raiz-cartoes");
       const aviso = elemento("p", "raiz-aviso");
