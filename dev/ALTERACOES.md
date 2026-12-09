@@ -383,3 +383,58 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 **Antes**. `#teamFiltersMobile .filter-link-item.is-active` recebia apenas as cores da paleta.
 
 **Depois**. `#filterform #teamFiltersMobile > .filter-link-item.is-active::after` mostra a marca de seleção, e o painel usa as mesmas cores dos cartões, inclusive no modo escuro. Ao fechar o painel, `hidden.bs.offcanvas` devolve o foco ao botão de filtros quando ele ficaria no painel ou no corpo da página.
+
+## 09/12/2026 — Paleta antecipada do contador em HML
+
+**Problema**. O Zeev renderizava o contador na cor padrão durante o carregamento. O script do catálogo é carregado com `defer` no fim do corpo da página.
+
+**Correção**. O script aplica a paleta no elemento raiz assim que executa. O estilo passa a valer também quando o Zeev insere o contador depois do script. A atualização pelo histórico e pelo botão usa a mesma paleta da página.
+
+**Antes**. `prepararDock()` procurava `#myTasks` e restaurava o logotipo antes de instalar o estilo.
+
+**Depois**. `aplicarPaletaNaPagina()` roda assim que o script instala o estilo, antes da restauração do logotipo e da montagem do catálogo.
+
+**Configuração no cabeçalho**. Para aplicar a cor desde o primeiro quadro, inserir o bloco abaixo no `<head>` de homologação. A referência ao script completo pode continuar com `defer` no local atual.
+
+```html
+<style>
+  :root[data-raiz-paleta="laranja"] {
+    --raiz-paleta-texto: #63380f;
+    --raiz-paleta-fundo: #fff3e3;
+    --raiz-paleta-borda: #f4d5ad;
+  }
+  :root[data-raiz-paleta="verde"] {
+    --raiz-paleta-texto: #185e5a;
+    --raiz-paleta-fundo: #e5f5f3;
+    --raiz-paleta-borda: #a9d8d3;
+  }
+  :root[data-raiz-paleta="laranja"]:is([data-bs-theme="dark"], [data-theme="dark"]),
+  :root[data-raiz-paleta="laranja"] :is([data-bs-theme="dark"], [data-theme="dark"]) {
+    --raiz-paleta-texto: #ffd7ae;
+    --raiz-paleta-fundo: #4a3020;
+    --raiz-paleta-borda: #855c3a;
+  }
+  :root[data-raiz-paleta="verde"]:is([data-bs-theme="dark"], [data-theme="dark"]),
+  :root[data-raiz-paleta="verde"] :is([data-bs-theme="dark"], [data-theme="dark"]) {
+    --raiz-paleta-texto: #7ac5bf;
+    --raiz-paleta-fundo: #284543;
+    --raiz-paleta-borda: #4c7974;
+  }
+  :root[data-raiz-paleta] #myTasks .tasks-total-count {
+    color: var(--raiz-paleta-texto);
+    background-color: var(--raiz-paleta-fundo);
+    border-color: var(--raiz-paleta-borda);
+  }
+</style>
+<script>
+  (() => {
+    let paleta = "laranja";
+    try {
+      if (localStorage.getItem("ticket-raiz-paleta-catalogo") === "verde") paleta = "verde";
+    } catch {
+      // Usa a paleta padrão quando o armazenamento está bloqueado.
+    }
+    document.documentElement.dataset.raizPaleta = paleta;
+  })();
+</script>
+```
