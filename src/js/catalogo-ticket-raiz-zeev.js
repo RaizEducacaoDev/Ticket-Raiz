@@ -108,6 +108,7 @@
     alunos_e_familias: {
       nome: "Alunos e famílias",
       descricao: "Matrícula, mensalidades e atendimento às famílias.",
+      assuntosAnteriores: ["mens"],
       assuntos: [
         {"id": "vencimento", "nome": "Alterar vencimento de mensalidade", "descricao": "Solicitar uma nova data de vencimento para uma ou mais parcelas.", "area": "Atendimento às Secretarias", "aplicativos": [[154, "Mudança na data de vencimento de uma ou mais parcelas."]]},
         {"id": "corrigir-lancamento", "nome": "Corrigir um lançamento de cobrança", "descricao": "Pedir a correção de um valor ou de uma parcela lançada incorretamente.", "area": "Atendimento às Secretarias", "aplicativos": [[157, "Correção de um lançamento ou de uma parcela."]]},
@@ -158,10 +159,14 @@
     captacao_e_comunicacao: {
       nome: "Captação e comunicação",
       descricao: "Ofertas, campanhas, CRM e eventos.",
+      assuntosAnteriores: ["desc", "oferta", "capt"],
       assuntos: [
-        {"id": "desc", "nome": "Descontos e promoções", "descricao": "Analisar desconto individual ou aplicar uma promoção comercial.", "area": "Comercial", "aplicativos": [[105, "Pedido de desconto individual, sujeito à análise comercial."], [106, "Aplicação de promoção ou condição de uma campanha."]]},
-        {"id": "oferta", "nome": "Planos, ofertas e renovação", "descricao": "Criar plano de pagamento ou alterar a oferta de uma série na renovação.", "area": "Comercial", "aplicativos": [[108, "Criação ou personalização de plano de pagamento ou serviço."], [200, "Retirada de série da oferta de renovação."]]},
-        {"id": "capt", "nome": "Planejamento de captação e novas turmas", "descricao": "Planejar captação ou avaliar se é viável abrir turma, produto ou projeto.", "area": "Comercial", "aplicativos": [[107, "Avaliação de viabilidade de turma, projeto ou produto."], [216, "Planejamento de captação, cronograma ou ação comercial."]]},
+        {"id": "desconto-familia", "nome": "Solicitar desconto para uma família", "descricao": "Envie para análise o pedido de desconto feito por um responsável.", "area": "Comercial", "aplicativos": [[105, "Pedido de desconto individual, sujeito à análise comercial."]]},
+        {"id": "promocao-comercial", "nome": "Aplicar uma promoção comercial", "descricao": "Solicite a aplicação de uma promoção de acordo com as regras e o período da campanha.", "area": "Comercial", "aplicativos": [[106, "Aplicação de promoção ou condição de uma campanha."]]},
+        {"id": "criar-plano-servico", "nome": "Criar ou personalizar um plano de pagamento ou serviço", "descricao": "Solicite a criação ou a personalização de um plano de pagamento ou serviço.", "area": "Comercial", "aplicativos": [[108, "Criação ou personalização de plano de pagamento ou serviço."]]},
+        {"id": "retirar-serie-renovacao", "nome": "Retirar uma série da oferta de renovação", "descricao": "Solicite a retirada de uma ou mais séries da oferta de renovação.", "area": "Comercial", "aplicativos": [[200, "Retirada de série da oferta de renovação."]]},
+        {"id": "avaliar-viabilidade", "nome": "Avaliar a viabilidade de uma turma, projeto ou produto", "descricao": "Peça uma análise de custos, receitas e demanda antes de decidir se vale a pena seguir com a proposta.", "area": "Comercial", "aplicativos": [[107, "Avaliação de viabilidade de turma, projeto ou produto."]]},
+        {"id": "planejar-captacao", "nome": "Planejar ações de captação", "descricao": "Peça apoio para definir estratégias de captação, cronogramas ou ações comerciais.", "area": "Comercial", "aplicativos": [[216, "Planejamento de captação, cronograma ou ação comercial."]]},
         {"id": "crm", "nome": "CRM e campanhas de captação", "descricao": "Solicitar disparos, segmentar uma base ou pedir apoio com o CRM.", "area": "Performance · CRM", "aplicativos": [[273, "Solicitar disparos, segmentar uma base ou pedir apoio com o CRM."]]},
         {"id": "midia", "nome": "Mídia e eventos", "descricao": "Pedir apoio de comunicação para uma divulgação ou evento da escola.", "area": "Comunicação e Marketing (CMEF)", "aplicativos": [[238, "Pedir apoio de comunicação para uma divulgação ou evento da escola."]]},
         {"id": "interna", "nome": "Comunicação com colaboradores", "descricao": "Solicitar a divulgação interna de um comunicado, campanha ou evento.", "area": "Pessoas e Cultura · Comunicação Interna", "aplicativos": [[129, "Solicitar a divulgação interna de um comunicado, campanha ou evento."]]}
@@ -567,10 +572,11 @@
     if (!hash || hash === "#todos") return inicio;
     if (hash.startsWith(prefixoRota)) {
       const [chave, assuntoDoLink, extra] = hash.slice(prefixoRota.length).split("/");
-      // O link anterior de Mensalidades e lançamentos abre os assuntos de Alunos e famílias.
-      const assunto = chave === "alunos_e_familias" && assuntoDoLink === "mens" ? undefined : assuntoDoLink;
       const categoria = Object.hasOwn(categorias, chave) ? categorias[chave] : null;
-      if (!categoria || extra !== undefined || (assunto && !categoria.assuntos.some((item) => item.id === assunto))) return null;
+      if (!categoria || extra !== undefined) return null;
+      // Links de assuntos desdobrados continuam levando à lista da categoria.
+      const assunto = categoria.assuntosAnteriores?.includes(assuntoDoLink) ? undefined : assuntoDoLink;
+      if (assunto && !categoria.assuntos.some((item) => item.id === assunto)) return null;
       return { chave, assunto };
     }
 

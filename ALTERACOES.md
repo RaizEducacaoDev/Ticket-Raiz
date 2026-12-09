@@ -311,3 +311,20 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 | Ajustar plano de pagamento | Alterar o plano de pagamento da família | 157 |
 | Dar baixa em um pagamento | Registrar um pagamento já realizado | 234 |
 | Vincular uma nota de crédito | Aplicar uma nota de crédito a uma cobrança | 234 |
+
+## 09/12/2026 — Abertura direta dos formulários de Captação e comunicação em HML
+
+**Problema**. Os assuntos **Descontos e promoções**, **Planos, ofertas e renovação** e **Planejamento de captação e novas turmas** abriam uma tela intermediária com dois formulários cada.
+
+**Correção**. Os três assuntos foram desdobrados em seis cartões. Cada um abre diretamente a ação **Solicitar** do aplicativo correspondente, conforme o acesso do perfil.
+
+| Assunto anterior | Novo cartão | Formulário |
+| --- | --- | --- |
+| Descontos e promoções | Solicitar desconto para uma família | 105 |
+| Descontos e promoções | Aplicar uma promoção comercial | 106 |
+| Planos, ofertas e renovação | Criar ou personalizar um plano de pagamento ou serviço | 108 |
+| Planos, ofertas e renovação | Retirar uma série da oferta de renovação | 200 |
+| Planejamento de captação e novas turmas | Avaliar a viabilidade de uma turma, projeto ou produto | 107 |
+| Planejamento de captação e novas turmas | Planejar ações de captação | 216 |
+
+**Compatibilidade**. Os links dos três assuntos anteriores abrem a lista da categoria. A configuração `assuntosAnteriores` também mantém o comportamento do link `mens` em **Alunos e famílias**.
