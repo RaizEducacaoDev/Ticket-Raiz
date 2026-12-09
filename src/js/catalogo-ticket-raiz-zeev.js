@@ -17,43 +17,56 @@
   let paleta = lerPaleta();
 
   const estiloPaleta = `
-[data-raiz-paleta="laranja"] {
+:root[data-raiz-paleta="laranja"] {
   --raiz-paleta-texto: #63380f;
   --raiz-paleta-fundo: #fff3e3;
   --raiz-paleta-borda: #f4d5ad;
   --raiz-paleta-superficie: #fff9f1;
   --raiz-paleta-detalhe: #e8ad73;
 }
-[data-raiz-paleta="verde"] {
+:root[data-raiz-paleta="verde"] {
   --raiz-paleta-texto: #185e5a;
   --raiz-paleta-fundo: #e5f5f3;
   --raiz-paleta-borda: #a9d8d3;
   --raiz-paleta-superficie: #f2faf9;
   --raiz-paleta-detalhe: #7ac5bf;
 }
-:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="laranja"] {
+:root[data-raiz-paleta="laranja"]:is([data-bs-theme="dark"], [data-theme="dark"]),
+:root[data-raiz-paleta="laranja"] :is([data-bs-theme="dark"], [data-theme="dark"]) {
   --raiz-paleta-texto: #ffd7ae;
   --raiz-paleta-fundo: #4a3020;
   --raiz-paleta-borda: #855c3a;
   --raiz-paleta-superficie: #382b23;
   --raiz-paleta-detalhe: #e8ad73;
 }
-:is([data-bs-theme="dark"], [data-theme="dark"]) [data-raiz-paleta="verde"] {
+:root[data-raiz-paleta="verde"]:is([data-bs-theme="dark"], [data-theme="dark"]),
+:root[data-raiz-paleta="verde"] :is([data-bs-theme="dark"], [data-theme="dark"]) {
   --raiz-paleta-texto: #7ac5bf;
   --raiz-paleta-fundo: #284543;
   --raiz-paleta-borda: #4c7974;
   --raiz-paleta-superficie: #213735;
 }
-#myTasks[data-raiz-paleta] .tasks-total-count {
+:root[data-raiz-paleta] #myTasks .tasks-total-count {
   color: var(--raiz-paleta-texto);
   background-color: var(--raiz-paleta-fundo);
   border-color: var(--raiz-paleta-borda);
 }
 `;
 
-  function atualizarPaletaDoContador() {
-    document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
+  function aplicarPaletaNaPagina() {
+    document.documentElement.dataset.raizPaleta = paleta;
   }
+
+  const cssPaleta = document.createElement("style");
+  cssPaleta.textContent = estiloPaleta;
+  document.head.append(cssPaleta);
+  aplicarPaletaNaPagina();
+
+  window.addEventListener("pageshow", (evento) => {
+    if (!evento.persisted) return;
+    paleta = lerPaleta(paleta);
+    aplicarPaletaNaPagina();
+  });
 
   function restaurarLogotipo() {
     const link = document.querySelector("#dockLogoHome");
@@ -72,28 +85,11 @@
     imagemNativa.src = logoNativo;
   }
 
-  function prepararDock() {
-    restaurarLogotipo();
-    if (!document.getElementById("myTasks") && caminho !== "/my/services") return;
-    if (!document.getElementById("raiz-estilo-paleta")) {
-      const css = document.createElement("style");
-      css.id = "raiz-estilo-paleta";
-      css.textContent = estiloPaleta;
-      document.head.append(css);
-    }
-    atualizarPaletaDoContador();
-  }
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", prepararDock, { once: true });
+    document.addEventListener("DOMContentLoaded", restaurarLogotipo, { once: true });
   } else {
-    prepararDock();
+    restaurarLogotipo();
   }
-  window.addEventListener("pageshow", (evento) => {
-    if (!evento.persisted) return;
-    paleta = lerPaleta(paleta);
-    atualizarPaletaDoContador();
-  });
 
   const legado = caminho === "/my/services-legacy";
   if (!legado && caminho !== "/my/services") return;
@@ -683,17 +679,16 @@
     const botao = elemento("button", "raiz-alternar-paleta");
     botao.type = "button";
     botao.setAttribute("aria-label", "Usar paleta verde-água");
-    function aplicarPaleta() {
+    function atualizarBotaoPaleta() {
       const verde = paleta === "verde";
-      catalogo.dataset.raizPaleta = paleta;
-      atualizarPaletaDoContador();
       botao.setAttribute("aria-pressed", String(verde));
       botao.title = verde ? "Alternar para laranja suave" : "Alternar para verde-água";
     }
 
     botao.addEventListener("click", () => {
       paleta = paleta === "verde" ? "laranja" : "verde";
-      aplicarPaleta();
+      aplicarPaletaNaPagina();
+      atualizarBotaoPaleta();
       try {
         localStorage.setItem(chavePaleta, paleta);
       } catch {
@@ -701,7 +696,7 @@
       }
     });
     window.addEventListener("pageshow", (evento) => {
-      if (evento.persisted) aplicarPaleta();
+      if (evento.persisted) atualizarBotaoPaleta();
     });
     area.setAttribute("data-raiz-area-paleta", "");
     area.querySelector("h2.truncate")?.setAttribute("data-raiz-saudacao-paleta", "");
@@ -714,7 +709,7 @@
       const foco = document.activeElement;
       if (foco === document.body || menuFiltro.contains(foco)) filtro?.focus({ preventScroll: true });
     });
-    aplicarPaleta();
+    atualizarBotaoPaleta();
     area.prepend(botao);
   }
 
