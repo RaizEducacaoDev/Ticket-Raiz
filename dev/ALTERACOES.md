@@ -353,3 +353,13 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 | Outros sistemas e aplicativos | Pedir ajuda com um aplicativo externo | [TRF] Suporte aos aplicativos externos (334) |
 
 **Compatibilidade**. O cartão mantém o identificador `apps`. O aplicativo 269 segue vinculado aos assuntos específicos de Sistemas.
+
+## 09/12/2026 — Identificação de IAprof e Cowork no catálogo HML
+
+**Motivo**. O formulário de suporte a aplicativos externos atende ao IAprof e ao Cowork.
+
+| Antes | Depois | Formulário |
+| --- | --- | --- |
+| Pedir ajuda com um aplicativo externo | Pedir ajuda com IAprof ou Cowork | [TRF] Suporte aos aplicativos externos (334) |
+
+**Correção**. O cartão de **Tecnologia** cita os dois aplicativos no título e na descrição. O clique abre diretamente a ação **Solicitar** do formulário 334.
