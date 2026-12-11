@@ -448,3 +448,13 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 **Antes**. A grade percorria `Object.entries(categorias)` diretamente.
 
 **Depois**. A grade percorre `categoriasOrdenadas`, calculada com `primeira.nome.localeCompare(segunda.nome, "pt-BR")`.
+
+## 11/12/2026 — Exibição de assuntos disponíveis para o perfil em HML
+
+**Problema**. A grade de assuntos exibia cartões desabilitados para formulários sem a ação **Solicitar** disponível na sessão, como **Serviços terceirizados e utilidades**.
+
+**Correção**. A grade aguarda o catálogo nativo e mostra apenas os assuntos com pelo menos um formulário que o perfil consegue solicitar. Uma categoria sem assuntos disponíveis exibe um aviso.
+
+**Antes**. A grade renderizava todos os assuntos e aplicava `botao.disabled` aos indisponíveis.
+
+**Depois**. `mostrarAssuntosDisponiveis()` filtra os assuntos com `opcoesDoAssunto(assunto, lista).size > 0` antes de criar os cartões.
