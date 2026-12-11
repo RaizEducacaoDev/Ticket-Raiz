@@ -551,28 +551,15 @@
   content: "";
 }
 @media (hover: hover) {
-  #raiz-catalogo-escolas .raiz-cartao:not(:disabled):hover {
+  #raiz-catalogo-escolas .raiz-cartao:hover {
     transform: translateY(-2px);
     border-color: var(--raiz-hover);
     box-shadow: 0 6px 14px rgb(31 57 67 / 11%);
   }
-  #raiz-catalogo-escolas .raiz-cartao:not(:disabled):hover .raiz-seta {
+  #raiz-catalogo-escolas .raiz-cartao:hover .raiz-seta {
     color: var(--raiz-superficie);
     background: var(--raiz-destaque);
   }
-}
-#raiz-catalogo-escolas .raiz-cartao:disabled {
-  color: var(--raiz-secundario);
-  background: var(--raiz-superficie-suave);
-  box-shadow: none;
-  cursor: default;
-}
-#raiz-catalogo-escolas .raiz-cartao:disabled .raiz-seta { visibility: hidden; }
-#raiz-catalogo-escolas .raiz-disponibilidade {
-  margin-top: .25rem;
-  color: var(--raiz-secundario);
-  font-size: .8rem;
-  font-weight: 650;
 }
 #raiz-catalogo-escolas :is(button, h2):focus-visible {
   outline: 2px solid var(--raiz-destaque);
@@ -874,20 +861,28 @@
       return resultados.matches('[aria-busy="true"]') || Boolean(resultados.querySelector('[aria-busy="true"]'));
     }
 
-    function atualizarDisponibilidadeDosAssuntos() {
+    function mostrarAssuntosDisponiveis() {
       if (!estado?.chave || estado.assunto || catalogoOcupado()) return;
       const lista = acharAplicativosNativos();
       const vazio = legado ? vazioLegado && !vazioLegado.classList.contains("d-none")
         : /\bnenhum aplicativo\b/.test(normalizar(resultados.textContent));
       if (!lista.length && !vazio) return;
 
-      const categoria = categorias[estado.chave];
-      for (const botao of painel.querySelectorAll("[data-raiz-assunto]")) {
-        const assunto = categoria.assuntos.find((item) => item.id === botao.dataset.raizAssunto);
-        const indisponivel = opcoesDoAssunto(assunto, lista).size === 0;
-        botao.disabled = indisponivel;
-        botao.querySelector(".raiz-disponibilidade").hidden = !indisponivel;
-      }
+      const chave = estado.chave;
+      const assuntos = categorias[chave].assuntos.filter((assunto) => opcoesDoAssunto(assunto, lista).size > 0);
+      const assinaturaNova = JSON.stringify(assuntos.map((assunto) => assunto.id));
+      if (assinatura === assinaturaNova) return;
+      assinatura = assinaturaNova;
+
+      const aviso = painel.querySelector(".raiz-aviso");
+      aviso.textContent = assuntos.length ? "" : "Nenhum assunto desta categoria está disponível para o seu perfil.";
+      const grade = painel.querySelector(".raiz-cartoes");
+      grade.replaceChildren(...assuntos.map((assunto) => {
+        const botao = cartao(assunto.nome, assunto.descricao,
+          () => navegar({ chave, assunto: assunto.id }, true), assunto.area);
+        botao.dataset.raizAssunto = assunto.id;
+        return botao;
+      }));
     }
 
     function confirmarLista() {
@@ -952,7 +947,7 @@
         clearTimeout(aguardarCatalogo);
         aguardarCatalogo = setTimeout(() => {
           if (assunto) mostrarAplicativos(true);
-          else atualizarDisponibilidadeDosAssuntos();
+          else mostrarAssuntosDisponiveis();
         }, 250);
       }
       if (!assunto || atualizarQuadro) return;
@@ -1016,17 +1011,7 @@
       });
       painel.append(voltar);
 
-      if (!assunto) {
-        for (const item of categoria.assuntos) {
-          const botao = cartao(item.nome, item.descricao,
-            () => navegar({ chave: estado.chave, assunto: item.id }, true), item.area);
-          botao.dataset.raizAssunto = item.id;
-          const aviso = elemento("span", "raiz-disponibilidade", "Este aplicativo está indisponível para o seu perfil");
-          aviso.hidden = true;
-          botao.append(aviso);
-          grade.append(botao);
-        }
-      }
+      if (!assunto) aviso.textContent = "Buscando assuntos disponíveis…";
 
       if (!voltandoAosAssuntos) prepararListaCompleta();
       atualizarAplicativos();
