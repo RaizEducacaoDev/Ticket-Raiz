@@ -438,3 +438,13 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
   })();
 </script>
 ```
+
+## 11/12/2026 — Categorias de atendimento em ordem alfabética em HML
+
+**Problema**. A grade seguia a ordem interna de cadastro das categorias, o que dificultava localizar um cartão pelo nome.
+
+**Correção**. A grade inicial passa a apresentar os cartões em ordem alfabética pelo título exibido, usando a ordenação de português do Brasil.
+
+**Antes**. A grade percorria `Object.entries(categorias)` diretamente.
+
+**Depois**. A grade percorre `categoriasOrdenadas`, calculada com `primeira.nome.localeCompare(segunda.nome, "pt-BR")`.
