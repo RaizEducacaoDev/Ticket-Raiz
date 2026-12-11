@@ -252,6 +252,10 @@
     }
   };
 
+  const categoriasOrdenadas = Object.entries(categorias).sort(([, primeira], [, segunda]) =>
+    primeira.nome.localeCompare(segunda.nome, "pt-BR")
+  );
+
   const estilo = `
 #raiz-catalogo-escolas,
 #containerSearch[data-raiz-busca-legada],
@@ -977,7 +981,7 @@
         titulo.id = idPainel + "-titulo";
         titulo.tabIndex = -1;
         const grade = elemento("div", "raiz-cartoes raiz-categorias");
-        for (const [chave, categoria] of Object.entries(categorias)) {
+        for (const [chave, categoria] of categoriasOrdenadas) {
           grade.append(cartao(categoria.nome, categoria.descricao, () => navegar({ chave })));
         }
         painel.replaceChildren(titulo, grade);
