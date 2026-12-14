@@ -2,8 +2,8 @@
   "use strict";
 
   const producao = "https://raizeducacao.zeev.it";
-  const caminhoCatalogo = "/my/services";
-  if (location.origin !== producao || location.pathname.replace(/\/$/, "") !== caminhoCatalogo) return;
+  const caminhoAtual = () => location.pathname.replace(/\/$/, "");
+  if (location.origin !== producao) return;
 
   const usuariosPiloto = new Set([
     3202, // Apogeu
@@ -33,7 +33,41 @@
     }
   }
 
-  if (!await perfilAutorizado()) return;
+  function observarPrazosEFluxos() {
+    const host = document.querySelector("#dockBodyHost") || document.body;
+    if (!host) return;
+
+    let relatorioAnterior = null;
+    let carregado = false;
+    const observar = new MutationObserver(carregarAbaPrazos);
+    function carregarAbaPrazos() {
+      if (carregado) return;
+      const relatorio = caminhoAtual() === "/report/my" ? host.querySelector(".instances-report:has(#crudList)") : null;
+      if (relatorioAnterior === relatorio) return;
+      relatorioAnterior = relatorio;
+      if (!relatorio) return;
+      void perfilAutorizado().then((autorizado) => {
+        if (!autorizado || carregado || relatorioAnterior !== relatorio || !relatorio.isConnected) return;
+        carregado = true;
+        observar.disconnect();
+        window.removeEventListener("popstate", carregarAbaPrazos);
+        const script = document.createElement("script");
+        script.src = "https://acompanhar-workflow-piloto-prd.vercel.app/zeev-prd-flow-tab.js";
+        document.head.append(script);
+      });
+    }
+    observar.observe(host, { childList: true, subtree: true });
+    window.addEventListener("popstate", carregarAbaPrazos);
+    carregarAbaPrazos();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", observarPrazosEFluxos, { once: true });
+  } else {
+    observarPrazosEFluxos();
+  }
+
+  if (caminhoAtual() !== "/my/services" || !await perfilAutorizado()) return;
 
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
