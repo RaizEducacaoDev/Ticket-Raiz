@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   "use strict";
 
   const homologacao = "https://hmlraizeducacao.zeev.it";
@@ -6,6 +6,34 @@
 
   const caminho = location.pathname.replace(/\/$/, "");
   const scriptUrl = document.currentScript?.src;
+
+  function restaurarLogotipo() {
+    const link = document.querySelector("#dockLogoHome");
+    const logoNativo = new URL("/systemlogo.png", homologacao).href;
+    if (!scriptUrl || !link || getComputedStyle(link).backgroundImage !== `url("${logoNativo}")`) return;
+
+    const imagemNativa = new Image();
+    imagemNativa.addEventListener("error", () => {
+      const logoReserva = new URL("../img/ticket-raiz.png", scriptUrl).href;
+      const imagemReserva = new Image();
+      imagemReserva.addEventListener("load", () => {
+        link.style.backgroundImage = `url("${logoReserva}")`;
+      }, { once: true });
+      imagemReserva.src = logoReserva;
+    }, { once: true });
+    imagemNativa.src = logoNativo;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restaurarLogotipo, { once: true });
+  } else {
+    restaurarLogotipo();
+  }
+
+  const piloto = window.ticketRaizHmlPilot ||
+    (window.frameElement?.id === "dockLegacyFrame" ? window.parent.ticketRaizHmlPilot : undefined);
+  if (!(await piloto?.currentAccess())?.preview) return;
+
   const chavePaleta = "ticket-raiz-paleta-catalogo";
   function lerPaleta(padrao = "laranja") {
     try {
@@ -67,29 +95,6 @@
     paleta = lerPaleta(paleta);
     aplicarPaletaNaPagina();
   });
-
-  function restaurarLogotipo() {
-    const link = document.querySelector("#dockLogoHome");
-    const logoNativo = new URL("/systemlogo.png", homologacao).href;
-    if (!scriptUrl || !link || getComputedStyle(link).backgroundImage !== `url("${logoNativo}")`) return;
-
-    const imagemNativa = new Image();
-    imagemNativa.addEventListener("error", () => {
-      const logoReserva = new URL("../img/ticket-raiz.png", scriptUrl).href;
-      const imagemReserva = new Image();
-      imagemReserva.addEventListener("load", () => {
-        link.style.backgroundImage = `url("${logoReserva}")`;
-      }, { once: true });
-      imagemReserva.src = logoReserva;
-    }, { once: true });
-    imagemNativa.src = logoNativo;
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", restaurarLogotipo, { once: true });
-  } else {
-    restaurarLogotipo();
-  }
 
   const legado = caminho === "/my/services-legacy";
   if (!legado && caminho !== "/my/services") return;
