@@ -29,3 +29,15 @@ if (!await perfilAutorizado()) return;
 ~~~
 
 **Validação**. Os sete cadastros ativos em produção, o perfil fora do piloto e as falhas de consulta foram conferidos. O teste de navegador verificou o catálogo nativo na sessão real fora do piloto e a navegação por categorias com uma identidade autorizada simulada.
+
+## 14/12/2026 — Inclusão de três contas no catálogo piloto de produção
+
+**Problema**. As três contas internas indicadas precisavam visualizar o catálogo por categorias em produção.
+
+**Correção**. Os três IDs ativos foram acrescentados à lista existente no script de produção. A tag de ativação aponta para o mesmo endereço.
+
+**Antes**. Sete contas podiam montar o catálogo por categorias.
+
+**Depois**. Dez contas estão autorizadas. As demais continuam usando o catálogo nativo do Zeev.
+
+**Validação**. Os três logins foram conferidos no cadastro de produção. A matriz do script confirmou as dez contas, o bloqueio para perfil fora da lista e a restrição à rota atual do catálogo.
