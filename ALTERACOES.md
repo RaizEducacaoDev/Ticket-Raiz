@@ -458,3 +458,15 @@ document.getElementById("myTasks")?.setAttribute("data-raiz-paleta", paleta);
 **Antes**. A grade renderizava todos os assuntos e aplicava `botao.disabled` aos indisponíveis.
 
 **Depois**. `mostrarAssuntosDisponiveis()` filtra os assuntos com `opcoesDoAssunto(assunto, lista).size > 0` antes de criar os cartões.
+
+## 14/12/2026 — Solicitações Sistemas v.2 no catálogo de homologação
+
+**Problema**. Os assuntos de atendimento de Sistemas no catálogo apontavam para o fluxo 269, versão 1, após a publicação do fluxo 409, versão 2.
+
+**Correção**. Os caminhos Tecnologia → TOTVS → Pedir acesso ou resolver um erro e Tecnologia → Layers usam a ação nativa de Solicitar do fluxo 409.
+
+**Antes**. O catálogo associava os dois assuntos a `269: ["[TI] Solicitações Sistemas", 1]`.
+
+**Depois**. Os assuntos usam `409: ["[TI] Solicitações Sistemas", 2]`.
+
+**Validação**. As duas versões foram identificadas no catálogo nativo. O formulário da V2 abriu nos dois caminhos da visão atual e no caminho Layers da visão legada. A opção de treinamento do TOTVS abriu o fluxo 131. A comparação do designer encontrou 15 elementos no fluxo 409 e 17 no fluxo 269.
