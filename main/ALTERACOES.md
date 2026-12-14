@@ -53,3 +53,15 @@ if (!await perfilAutorizado()) return;
 **Depois**. O mesmo menu atende desktop e celular, com o filtro atual destacado.
 
 **Validação**. Os testes no Zeev de produção conferiram o menu, Favoritos e o retorno a Todos no desktop e em tela de 390 px. A navegação em Tecnologia e o fechamento pelo teclado também foram conferidos. Uma identidade fora do piloto exibiu a faixa nativa.
+
+## 14/12/2026 — Aba Prazos e fluxos no piloto de produção
+
+**Problema**. O piloto de produção já tinha o catálogo por categorias. Em Acompanhar solicitações, a sessão abria apenas o Relatório do Zeev.
+
+**Correção**. O mesmo script carrega a aba Prazos e fluxos na rota de Acompanhar solicitações para as dez contas autorizadas. A aba usa o módulo piloto separado do Zeev e permite retornar ao relatório nativo.
+
+**Antes**. O script só montava a personalização em Iniciar aplicativos.
+
+**Depois**. Em Acompanhar solicitações, o perfil liberado recebe a aba depois da validação de acesso.
+
+**Validação**. Uma sessão real do piloto abriu o painel e voltou ao relatório. O perfil de controle exibiu o relatório nativo. As dez identidades foram verificadas na lista de visibilidade.
