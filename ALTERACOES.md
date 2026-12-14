@@ -41,3 +41,15 @@ if (!await perfilAutorizado()) return;
 **Depois**. Dez contas estão autorizadas. As demais continuam usando o catálogo nativo do Zeev.
 
 **Validação**. Os três logins foram conferidos no cadastro de produção. A matriz do script confirmou as dez contas, o bloqueio para perfil fora da lista e a restrição à rota atual do catálogo.
+
+## 14/12/2026 — Menu de filtros do catálogo em produção
+
+**Problema**. No catálogo do piloto em produção, a faixa horizontal de filtros aparecia abaixo da busca. Em homologação, os filtros já estavam no menu lateral aberto pelo botão ao lado da busca.
+
+**Correção**. Quando o catálogo do piloto encontra o menu nativo, a faixa horizontal é ocultada e o botão de filtros passa a aparecer também no desktop. O menu lista Todos, Favoritos e os times. A navegação para os cartões aguarda o fechamento do menu, e o foco retorna ao botão.
+
+**Antes**. A faixa horizontal era o ponto de acesso aos filtros no desktop.
+
+**Depois**. O mesmo menu atende desktop e celular, com o filtro atual destacado.
+
+**Validação**. Os testes no Zeev de produção conferiram o menu, Favoritos e o retorno a Todos no desktop e em tela de 390 px. A navegação em Tecnologia e o fechamento pelo teclado também foram conferidos. Uma identidade fora do piloto exibiu a faixa nativa.
