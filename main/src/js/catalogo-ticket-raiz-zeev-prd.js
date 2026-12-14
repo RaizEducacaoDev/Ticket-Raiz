@@ -12,7 +12,10 @@
     2482, // QI
     7664, // Global Tree
     4077, // Sarah Dawsey
-    7708 // Multimarcas
+    7708, // Multimarcas
+    5240, // sara.batista
+    6304, // rodrigo.vieira
+    7069 // reinaldo.donadio
   ]);
 
   async function perfilAutorizado() {
