@@ -37,7 +37,7 @@
 
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
-  const filtroCategorias = '[id^="teamFilters"]';
+  const filtroCategorias = "#teamFiltersDesktop, #teamFiltersMobile, #teamPickerList";
   const inicio = { inicio: true };
 
   // O nome e a versão distinguem os aplicativos nativos com títulos iguais.
@@ -171,7 +171,8 @@
   };
 
   const estilo = `
-#raiz-catalogo-escolas {
+#raiz-catalogo-escolas,
+.my-services[data-raiz-menu-filtros] #filterform {
   --raiz-texto: #253446;
   --raiz-secundario: #536477;
   --raiz-superficie: #fff;
@@ -181,10 +182,13 @@
   --raiz-destaque-suave: #e9f6ef;
   --raiz-hover: #93c2ab;
   --raiz-sombra: 0 2px 5px rgb(31 57 67 / 5%);
+}
+#raiz-catalogo-escolas {
   color: var(--raiz-texto);
   margin: 1.2rem 0 2rem;
 }
-:is([data-bs-theme="dark"], [data-theme="dark"]) #raiz-catalogo-escolas {
+:is([data-bs-theme="dark"], [data-theme="dark"])
+  :is(#raiz-catalogo-escolas, .my-services[data-raiz-menu-filtros] #filterform) {
   --raiz-texto: #e7eef4;
   --raiz-secundario: #afbeca;
   --raiz-superficie: #242e37;
@@ -372,6 +376,107 @@
   }
   #raiz-catalogo-escolas .raiz-categorias .raiz-cartao { min-height: 0; }
 }
+.my-services[data-raiz-menu-filtros] .row:has(> .col-12 > .filters-nav-desktop-wrap) { display: none !important; }
+.my-services[data-raiz-menu-filtros] #mobileFilterTrigger { display: inline-flex !important; }
+.my-services[data-raiz-menu-filtros] #filterform {
+  --bs-offcanvas-width: min(26rem, 100%);
+  color: var(--raiz-texto);
+  background: var(--raiz-superficie);
+  border-inline-start: 1px solid var(--raiz-borda);
+  box-shadow: -8px 0 28px rgb(20 40 55 / 12%);
+}
+.my-services[data-raiz-menu-filtros] #filterform .offcanvas-header {
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .85rem 1.15rem;
+  background: var(--raiz-superficie-suave);
+  border-block-end: 1px solid var(--raiz-borda);
+}
+.my-services[data-raiz-menu-filtros] #filterformLabel {
+  color: var(--raiz-texto);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.my-services[data-raiz-menu-filtros] #filterform .btn-close {
+  flex: none;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  margin: 0;
+  border-radius: .65rem;
+}
+.my-services[data-raiz-menu-filtros] #filterform .btn-close:hover { background-color: var(--raiz-borda); }
+.my-services[data-raiz-menu-filtros] #filterform .offcanvas-body {
+  padding: 1rem 1.15rem 1.25rem;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--raiz-borda) transparent;
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: .2rem .5rem;
+  width: 100%;
+  min-width: 0;
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > * { grid-column: 1 / -1; }
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > .filter-link-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .55rem .65rem;
+  color: var(--raiz-texto);
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > .filter-link-item[hidden] { display: none; }
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > :is([data-filter="all"], [data-filter="favorites"]) {
+  grid-column: auto;
+  margin-block-end: .35rem;
+  background: var(--raiz-superficie);
+  border-color: var(--raiz-borda);
+  font-weight: 600;
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > .filter-link-item:hover {
+  color: var(--raiz-destaque);
+  background: var(--raiz-superficie-suave);
+  border-color: var(--raiz-borda);
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > .filter-link-item.is-active {
+  color: var(--raiz-destaque);
+  background: var(--raiz-destaque-suave);
+  border-color: var(--raiz-hover);
+  font-weight: 650;
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > .filter-link-item.is-active::after {
+  content: "";
+  flex: 0 0 .45rem;
+  height: .7rem;
+  margin-inline-start: auto;
+  margin-inline-end: .2rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+.my-services[data-raiz-menu-filtros] #filterform :is(.btn-close, .filter-link-item):focus-visible {
+  outline: 2px solid var(--raiz-destaque);
+  outline-offset: -2px;
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > h6 {
+  min-height: 1.75rem;
+  padding-inline: .7rem;
+  color: var(--raiz-secundario) !important;
+  font-size: .8rem;
+  font-weight: 650;
+}
+.my-services[data-raiz-menu-filtros] #filterform #teamFiltersMobile > hr {
+  border-color: var(--raiz-borda);
+  opacity: 1;
+}
 @media (prefers-reduced-motion: reduce) {
   #raiz-catalogo-escolas .raiz-cartao { transition: none; }
   #raiz-catalogo-escolas .raiz-cartao:hover { transform: none; }
@@ -418,6 +523,20 @@
     const css = elemento("style", null, estilo);
     document.head.append(css);
 
+    const catalogo = resultados.closest(".my-services");
+    const filtro = catalogo?.querySelector("#mobileFilterTrigger");
+    const menuFiltro = catalogo?.querySelector("#filterform");
+    if (filtro && menuFiltro?.querySelector("#teamFiltersMobile")) {
+      catalogo.setAttribute("data-raiz-menu-filtros", "");
+      if (!filtro.hasAttribute("aria-label")) filtro.setAttribute("aria-label", "Filtrar aplicativos");
+      const tituloFiltro = menuFiltro.querySelector("#filterformLabel");
+      if (tituloFiltro) tituloFiltro.textContent = "Filtrar aplicativos";
+      menuFiltro.addEventListener("hidden.bs.offcanvas", () => {
+        const foco = document.activeElement;
+        if (foco === document.body || menuFiltro.contains(foco)) filtro.focus({ preventScroll: true });
+      });
+    }
+
     const painel = elemento("section");
     painel.id = idPainel;
     painel.hidden = true;
@@ -429,6 +548,7 @@
     let estado = null;
     let selecionandoTodos = false;
     let filtroNativoTodos = Boolean(rotaInicial);
+    let filtroVisualGerenciado = false;
     let atualizarQuadro = 0;
     let aguardarCatalogo = 0;
     let abrirOpcaoUnica = false;
@@ -611,6 +731,7 @@
       abrirOpcaoUnica = acaoDoUsuario && Boolean(proximo?.assunto);
       const voltandoAosAssuntos = estado?.assunto && proximo?.chave === estado.chave && !proximo.assunto;
       estado = proximo;
+      refletirFiltroDoMenu();
       assinatura = "";
       acoesAtuais.clear();
       painel.hidden = !estado;
@@ -675,8 +796,51 @@
     }
 
     function todosNativo() {
-      const controles = document.querySelectorAll('[id^="teamFilters"] button, [id^="teamFilters"] a, [id^="teamFilters"] [role="button"]');
-      return Array.from(controles).find((controle) => normalizar(rotuloControle(controle)) === "todos");
+      return Array.from(document.querySelectorAll(`:is(${filtroCategorias}) :is(${seletoresAcao})`))
+        .find((controle) => normalizar(rotuloControle(controle)) === "todos");
+    }
+
+    function refletirFiltroDoMenu() {
+      if (!menuFiltro || (!estado && !filtroVisualGerenciado)) return;
+      const nome = estado?.chave ? categorias[estado.chave].nome : null;
+      for (const controle of menuFiltro.querySelectorAll("#teamFiltersMobile [data-filter]")) {
+        const ativo = nome
+          ? normalizar(rotuloControle(controle)) === normalizar(nome)
+          : controle.dataset.filter === "all";
+        controle.classList.toggle("is-active", ativo);
+        if (ativo && controle.getAttribute("aria-current") !== "true") controle.setAttribute("aria-current", "true");
+        if (!ativo && controle.hasAttribute("aria-current")) controle.removeAttribute("aria-current");
+      }
+      const label = document.getElementById("appsActiveFilterLabel");
+      const texto = nome || "Todos";
+      if (label && label.textContent !== texto) label.textContent = texto;
+      filtroVisualGerenciado = Boolean(estado);
+    }
+
+    if (menuFiltro) {
+      const observarFiltros = new MutationObserver(refletirFiltroDoMenu);
+      observarFiltros.observe(menuFiltro, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-current"]
+      });
+      const label = document.getElementById("appsActiveFilterLabel");
+      if (label) observarFiltros.observe(label, { childList: true });
+    }
+
+    function navegarPeloFiltro(controle, acao) {
+      if (controle.closest("#teamFiltersMobile") && menuFiltro) {
+        const seletor = window.bootstrap?.Offcanvas.getInstance(menuFiltro);
+        const abrindo = menuFiltro.classList.contains("showing");
+        if (menuFiltro.classList.contains("hiding")) return;
+        if (seletor && (abrindo || menuFiltro.classList.contains("show"))) {
+          menuFiltro.addEventListener("hidden.bs.offcanvas", acao, { once: true });
+          if (abrindo) menuFiltro.addEventListener("shown.bs.offcanvas", () => seletor.hide(), { once: true });
+          else seletor.hide();
+          return;
+        }
+      } else if (controle.closest("#teamPickerList")) {
+        window.bootstrap?.Dropdown.getInstance("#teamPickerToggle")?.hide();
+      }
+      acao();
     }
 
     function prepararListaCompleta() {
@@ -728,12 +892,12 @@
       if (chave) {
         evento.preventDefault();
         evento.stopImmediatePropagation();
-        navegar({ chave });
+        navegarPeloFiltro(controle, () => navegar({ chave }));
       } else if (texto === "todos") {
         evento.preventDefault();
         evento.stopImmediatePropagation();
-        abrirCategorias();
-      } else if (texto === "favoritos" || controle.hasAttribute("data-team-pill")) {
+        navegarPeloFiltro(controle, abrirCategorias);
+      } else if (texto === "favoritos" || controle.hasAttribute("data-filter") || controle.hasAttribute("data-team-pill")) {
         filtroNativoTodos = false;
         voltarAoZeev();
       }
