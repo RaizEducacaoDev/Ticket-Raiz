@@ -13,3 +13,19 @@
 ```
 
 **Ativação**. A instalação da tag na configuração do Zeev é uma etapa posterior.
+
+## 14/12/2026 — Piloto do catálogo do Zeev em produção
+
+**Problema**. Ao ativar o script no Zeev de produção, o catálogo por categorias seria montado para qualquer conta que abrisse Iniciar aplicativos.
+
+**Correção**. O script consulta o perfil da sessão e monta o catálogo somente para as sete contas do piloto das escolas. A liberação em produção é feita pela tag do catálogo no Código customizado do Zeev.
+
+**Antes**. A origem e a rota eram as únicas condições de montagem.
+
+**Depois**. A lista de IDs do piloto é conferida antes de montar o layout. A rota mantém a cobertura do catálogo atual.
+
+~~~js
+if (!await perfilAutorizado()) return;
+~~~
+
+**Validação**. Os sete cadastros ativos em produção, o perfil fora do piloto e as falhas de consulta foram conferidos. O teste de navegador verificou o catálogo nativo na sessão real fora do piloto e a navegação por categorias com uma identidade autorizada simulada.
