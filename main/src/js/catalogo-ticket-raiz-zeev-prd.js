@@ -1,9 +1,37 @@
-(() => {
+(async () => {
   "use strict";
 
   const producao = "https://raizeducacao.zeev.it";
   const caminhoCatalogo = "/my/services";
   if (location.origin !== producao || location.pathname.replace(/\/$/, "") !== caminhoCatalogo) return;
+
+  const usuariosPiloto = new Set([
+    3202, // Apogeu
+    7713, // Matriz
+    8612, // UAU
+    2482, // QI
+    7664, // Global Tree
+    4077, // Sarah Dawsey
+    7708 // Multimarcas
+  ]);
+
+  async function perfilAutorizado() {
+    try {
+      const resposta = await fetch("/my/profile?embed=1", { cache: "no-store" });
+      const origemPerfil = new URL(resposta.url, producao);
+      if (!resposta.ok || origemPerfil.origin !== producao || origemPerfil.pathname !== "/my/profile") return false;
+
+      const perfil = new DOMParser().parseFromString(await resposta.text(), "text/html");
+      const identificador = perfil.querySelector('input[type="hidden"]#userId')?.value;
+      const idUsuario = Number(identificador?.match(/(?:^|\/)(\d+)$/)?.[1]);
+      return usuariosPiloto.has(idUsuario);
+    } catch {
+      return false;
+    }
+  }
+
+  if (!await perfilAutorizado()) return;
+
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
   const filtroCategorias = '[id^="teamFilters"]';
