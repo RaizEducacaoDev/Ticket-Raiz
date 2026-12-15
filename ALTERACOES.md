@@ -99,3 +99,13 @@ if (!await perfilAutorizado()) return;
 **Antes**. Os cards exibiam `[Tecnologia] Solicitações Sistemas` e `Treinamento totvs para as escolas`.
 
 **Depois**. Sob a pergunta “O que você precisa fazer no TOTVS?”, o card “Pedir acesso ou resolver um erro” abre o fluxo 411, versão 2. O card “Aprender a fazer uma atividade” abre o fluxo 131.
+
+## 15/12/2026 — Paleta e ordem alfabética dos cards em produção
+
+**Problema**. A tela de TOTVS tinha cores próprias. Categorias, assuntos e opções de aplicativo seguiam a ordem de definição do catálogo.
+
+**Correção**. Remover a paleta específica do TOTVS e ordenar os cards pelo título exibido, usando `Intl.Collator("pt-BR")`.
+
+**Antes**. “Pedir acesso ou resolver um erro” aparecia antes de “Aprender a fazer uma atividade”.
+
+**Depois**. “Aprender a fazer uma atividade” aparece primeiro e abre o fluxo 131. “Pedir acesso ou resolver um erro” abre o fluxo 411. As duas opções usam a paleta compartilhada do catálogo.
