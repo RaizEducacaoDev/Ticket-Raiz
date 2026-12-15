@@ -89,3 +89,13 @@ if (!await perfilAutorizado()) return;
 **Depois**. A opção de Sistemas usa `411: ["[Tecnologia] Solicitações Sistemas", 2]` nos três atalhos.
 
 **Validação**. As duas versões foram localizadas no catálogo nativo de produção. A abertura dos três caminhos acionou o formulário do fluxo 411, com resposta HTTP 200.
+
+## 15/12/2026 — Opções do TOTVS por necessidade no catálogo de produção
+
+**Problema**. A tela de TOTVS mostrava uma instrução genérica e o nome técnico do aplicativo de Sistemas.
+
+**Correção**. Aplicar a pergunta, a linguagem dos cards e os detalhes em laranja suave da referência à tela de TOTVS em produção.
+
+**Antes**. Os cards exibiam `[Tecnologia] Solicitações Sistemas` e `Treinamento totvs para as escolas`.
+
+**Depois**. Sob a pergunta “O que você precisa fazer no TOTVS?”, o card “Pedir acesso ou resolver um erro” abre o fluxo 411, versão 2. O card “Aprender a fazer uma atividade” abre o fluxo 131.
