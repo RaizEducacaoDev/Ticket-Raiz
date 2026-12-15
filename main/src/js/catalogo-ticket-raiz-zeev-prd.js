@@ -130,7 +130,14 @@
       nome: "Tecnologia",
       descricao: "Sistemas, internet, equipamentos e dados.",
       assuntos: [
-        {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[411, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS.", "Treinamento totvs para as escolas"]]},
+        {
+          "id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas",
+          "pergunta": "O que você precisa fazer no TOTVS?",
+          "aplicativos": [
+            [411, "Preciso de permissão, uma tela apresenta erro ou algo que eu usava parou de funcionar.", "Pedir acesso ou resolver um erro"],
+            [131, "Consigo entrar no sistema e quero orientação para realizar uma atividade, como lançar notas.", "Aprender a fazer uma atividade"]
+          ]
+        },
         {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[411, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
         {"id": "portal", "nome": "Portal de Matrículas", "descricao": "Resolver um erro de acesso ou de envio no portal.", "area": "TI · Sistemas", "aplicativos": [[227, "Resolver um erro de acesso ou de envio no portal."]]},
         {"id": "infra", "nome": "Internet, acessos e equipamentos", "descricao": "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura.", "area": "TI · Infraestrutura", "aplicativos": [[267, "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura."]]},
@@ -236,6 +243,16 @@
   --raiz-destaque-suave: #29483d;
   --raiz-hover: #599b7e;
   --raiz-sombra: 0 2px 5px rgb(0 0 0 / 18%);
+}
+#raiz-catalogo-escolas[data-raiz-totvs] {
+  --raiz-destaque: #63380f;
+  --raiz-destaque-suave: #fff3e3;
+  --raiz-hover: #f0ad69;
+}
+:is([data-bs-theme="dark"], [data-theme="dark"]) #raiz-catalogo-escolas[data-raiz-totvs] {
+  --raiz-destaque: #ffd7ae;
+  --raiz-destaque-suave: #4a3020;
+  --raiz-hover: #c88753;
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
@@ -773,6 +790,7 @@
       assinatura = "";
       acoesAtuais.clear();
       painel.hidden = !estado;
+      painel.toggleAttribute("data-raiz-totvs", estado?.chave === "tecnologia" && estado.assunto === "totvs");
       resultados.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
       if (!estado) return;
 
@@ -798,7 +816,7 @@
       titulo.id = idPainel + "-titulo";
       titulo.tabIndex = -1;
       const introducao = elemento("p", "raiz-intro", assunto
-        ? "Escolha o aplicativo para abrir o formulário."
+        ? (assunto.pergunta ?? "Escolha o aplicativo para abrir o formulário.")
         : "Escolha o assunto da sua solicitação.");
       const grade = elemento("div", "raiz-cartoes");
       const aviso = elemento("p", "raiz-aviso");
