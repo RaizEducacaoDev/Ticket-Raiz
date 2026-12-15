@@ -65,3 +65,15 @@ if (!await perfilAutorizado()) return;
 **Depois**. Em Acompanhar solicitações, o perfil liberado recebe a aba depois da validação de acesso.
 
 **Validação**. Uma sessão real do piloto abriu o painel e voltou ao relatório. O perfil de controle exibiu o relatório nativo. As dez identidades foram verificadas na lista de visibilidade.
+
+## 15/12/2026 — Quatro novas contas no piloto de produção
+
+**Problema**. O catálogo por categorias e a aba Prazos e fluxos estavam liberados para dez contas do piloto.
+
+**Correção**. As quatro contas ativas de Matriz, Apogeu, QI e Unificado foram incluídas na seleção do catálogo, no grupo piloto do Zeev e na lista de produção do painel.
+
+**Antes**. Dez identidades podiam abrir as duas experiências do piloto.
+
+**Depois**. Quatorze identidades podem abrir as duas experiências pelo mesmo link configurado no Zeev.
+
+**Validação**. Os quatro cadastros e os vínculos do grupo foram relidos em produção. O grupo concede visualização do módulo piloto. O deployment do painel preservou os hashes dos 30 arquivos, e a matriz de visibilidade contemplou as quatorze contas e um controle fora do piloto.
