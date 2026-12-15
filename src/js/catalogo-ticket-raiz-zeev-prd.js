@@ -15,7 +15,11 @@
     7708, // Multimarcas
     5240, // sara.batista
     6304, // rodrigo.vieira
-    7069 // reinaldo.donadio
+    7069, // reinaldo.donadio
+    8053, // Matriz
+    4046, // Apogeu
+    4039, // QI
+    3419 // Unificado
   ]);
 
   async function perfilAutorizado() {
