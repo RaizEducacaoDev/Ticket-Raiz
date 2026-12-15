@@ -215,6 +215,11 @@
     }
   };
 
+  const compararTitulos = new Intl.Collator("pt-BR").compare;
+  const categoriasOrdenadas = Object.entries(categorias).sort(([, primeira], [, segunda]) =>
+    compararTitulos(primeira.nome, segunda.nome)
+  );
+
   const estilo = `
 #raiz-catalogo-escolas,
 .my-services[data-raiz-menu-filtros] #filterform {
@@ -243,16 +248,6 @@
   --raiz-destaque-suave: #29483d;
   --raiz-hover: #599b7e;
   --raiz-sombra: 0 2px 5px rgb(0 0 0 / 18%);
-}
-#raiz-catalogo-escolas[data-raiz-totvs] {
-  --raiz-destaque: #63380f;
-  --raiz-destaque-suave: #fff3e3;
-  --raiz-hover: #f0ad69;
-}
-:is([data-bs-theme="dark"], [data-theme="dark"]) #raiz-catalogo-escolas[data-raiz-totvs] {
-  --raiz-destaque: #ffd7ae;
-  --raiz-destaque-suave: #4a3020;
-  --raiz-hover: #c88753;
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
@@ -753,7 +748,10 @@
           : "Nenhum aplicativo deste assunto está disponível no seu catálogo.";
       }
       grade.replaceChildren();
-      for (const [id, app] of acoesAtuais) {
+      const opcoesOrdenadas = [...acoesAtuais].sort(([, primeira], [, segunda]) =>
+        compararTitulos(primeira.rotulo, segunda.rotulo)
+      );
+      for (const [id, app] of opcoesOrdenadas) {
         grade.append(cartao(app.rotulo, app.descricao, () => abrirAplicativo(id)));
       }
     }
@@ -790,7 +788,6 @@
       assinatura = "";
       acoesAtuais.clear();
       painel.hidden = !estado;
-      painel.toggleAttribute("data-raiz-totvs", estado?.chave === "tecnologia" && estado.assunto === "totvs");
       resultados.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
       if (!estado) return;
 
@@ -799,7 +796,7 @@
         titulo.id = idPainel + "-titulo";
         titulo.tabIndex = -1;
         const grade = elemento("div", "raiz-cartoes raiz-categorias");
-        for (const [chave, categoria] of Object.entries(categorias)) {
+        for (const [chave, categoria] of categoriasOrdenadas) {
           grade.append(cartao(categoria.nome, categoria.descricao, () => navegar({ chave })));
         }
         painel.replaceChildren(titulo, grade);
@@ -835,7 +832,10 @@
       painel.append(voltar);
 
       if (!assunto) {
-        for (const item of categoria.assuntos) {
+        const assuntosOrdenados = [...categoria.assuntos].sort((primeiro, segundo) =>
+          compararTitulos(primeiro.nome, segundo.nome)
+        );
+        for (const item of assuntosOrdenados) {
           const botao = cartao(item.nome, item.descricao,
             () => navegar({ chave: estado.chave, assunto: item.id }, true), item.area);
           botao.dataset.raizAssunto = item.id;
