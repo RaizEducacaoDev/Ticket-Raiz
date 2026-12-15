@@ -111,7 +111,7 @@
     260: ["[P&C] Admissão, recrutamento e seleção", 2],
     266: ["[BI] Solicitações Business Intelligence", 2],
     268: ["[Processos] Solicitações Ticket Raiz", 2],
-    269: ["[TI] Solicitações Sistemas", 1],
+    411: ["[Tecnologia] Solicitações Sistemas", 2],
     272: ["[DP] Suporte Informe de Rendimentos", 1],
     273: ["[Performance] CRM Solicitações", 3],
     283: ["[CMEF] Experiencia da Família", 1],
@@ -130,14 +130,14 @@
       nome: "Tecnologia",
       descricao: "Sistemas, internet, equipamentos e dados.",
       assuntos: [
-        {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[269, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS.", "Treinamento totvs para as escolas"]]},
-        {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[269, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
+        {"id": "totvs", "nome": "TOTVS", "descricao": "Pedir acesso, relatar erro ou aprender a usar o sistema.", "area": "TI · Sistemas", "aplicativos": [[411, "Erros, acessos e ajustes técnicos no TOTVS. Informe o módulo e a tela."], [131, "Treinamento da secretaria ou dúvida sobre como executar um procedimento no TOTVS.", "Treinamento totvs para as escolas"]]},
+        {"id": "layers", "nome": "Layers", "descricao": "Resolver falhas de acesso ou de funcionamento na plataforma.", "area": "TI · Sistemas", "aplicativos": [[411, "Suporte técnico ao Layers. Informe que sua solicitação é sobre o Layers."]]},
         {"id": "portal", "nome": "Portal de Matrículas", "descricao": "Resolver um erro de acesso ou de envio no portal.", "area": "TI · Sistemas", "aplicativos": [[227, "Resolver um erro de acesso ou de envio no portal."]]},
         {"id": "infra", "nome": "Internet, acessos e equipamentos", "descricao": "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura.", "area": "TI · Infraestrutura", "aplicativos": [[267, "Corrigir problemas de rede, computador, impressora ou acesso à infraestrutura."]]},
         {"id": "ticket", "nome": "Ticket Raiz (Zeev)", "descricao": "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento.", "area": "Transformação · Processos", "aplicativos": [[268, "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento."]]},
         {"id": "bi", "nome": "Dados e relatórios (BI)", "descricao": "Pedir painel, extração, análise ou ajuste de indicador.", "area": "Transformação · BI", "aplicativos": [[266, "Pedir painel, extração, análise ou ajuste de indicador."]]},
         {"id": "codex", "nome": "Codex", "descricao": "Solicitar atendimento para acesso ao Codex corporativo.", "area": "Transformação", "aplicativos": [[312, "Solicitar atendimento para acesso ao Codex corporativo."]]},
-        {"id": "apps", "nome": "Outros sistemas e aplicativos", "descricao": "Pedir suporte a um sistema que não aparece entre as opções de Tecnologia.", "area": "TI · Sistemas", "aplicativos": [[269, "Sistema corporativo atendido por TI que não possui uma entrada própria no menu."], [334, "Suporte a um aplicativo externo atendido por Transformação. Informe o nome do aplicativo."]]}
+        {"id": "apps", "nome": "Outros sistemas e aplicativos", "descricao": "Pedir suporte a um sistema que não aparece entre as opções de Tecnologia.", "area": "TI · Sistemas", "aplicativos": [[411, "Sistema corporativo atendido por TI que não possui uma entrada própria no menu."], [334, "Suporte a um aplicativo externo atendido por Transformação. Informe o nome do aplicativo."]]}
       ]
     },
     alunos_e_familias: {
