@@ -77,3 +77,15 @@ if (!await perfilAutorizado()) return;
 **Depois**. Quatorze identidades podem abrir as duas experiências pelo mesmo link configurado no Zeev.
 
 **Validação**. Os quatro cadastros e os vínculos do grupo foram relidos em produção. O grupo concede visualização do módulo piloto. O deployment do painel preservou os hashes dos 30 arquivos, e a matriz de visibilidade contemplou as quatorze contas e um controle fora do piloto.
+
+## 15/12/2026 — Solicitações Sistemas v.2 no catálogo de produção
+
+**Problema**. A versão 2 de Solicitações Sistemas estava disponível no catálogo nativo. Os atalhos de Tecnologia do catálogo personalizado ainda referenciavam o fluxo 269, versão 1.
+
+**Correção**. Suporte ao TOTVS, Layers e Outros sistemas e aplicativos usam a ação nativa do fluxo 411.
+
+**Antes**. Os três atalhos usavam `269: ["[TI] Solicitações Sistemas", 1]`.
+
+**Depois**. A opção de Sistemas usa `411: ["[Tecnologia] Solicitações Sistemas", 2]` nos três atalhos.
+
+**Validação**. As duas versões foram localizadas no catálogo nativo de produção. A abertura dos três caminhos acionou o formulário do fluxo 411, com resposta HTTP 200.
