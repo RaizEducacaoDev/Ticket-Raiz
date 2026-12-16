@@ -109,3 +109,7 @@ if (!await perfilAutorizado()) return;
 **Antes**. “Pedir acesso ou resolver um erro” aparecia antes de “Aprender a fazer uma atividade”.
 
 **Depois**. “Aprender a fazer uma atividade” aparece primeiro e abre o fluxo 131. “Pedir acesso ou resolver um erro” abre o fluxo 411. As duas opções usam a paleta compartilhada do catálogo.
+
+## 16/12/2026 — Suporte ao Raiz no Plano
+
+O catálogo de produção ganhou o card “Suporte ao Raiz no Plano” em Tecnologia. Ele abre o fluxo 410 v1 para cadastrar projetos ou relatar problemas na plataforma. A lista do piloto e as permissões do Zeev permanecem iguais.

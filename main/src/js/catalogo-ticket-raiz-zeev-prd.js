@@ -123,6 +123,7 @@
     365: ["[Operações] Solicitação de compras", 2],
     372: ["[P&C] Solicitação de desligamento de colaborador", 2],
     393: ["[Operações] Serviços Terceirizados, Assistência Técnica e Utilidades", 1],
+    410: ["Raiz no Plano - Projetos e suporte", 1],
     267: ["[TI] Solicitações Infraestrutura", 1]
   };
   const categorias = {
@@ -144,6 +145,7 @@
         {"id": "ticket", "nome": "Ticket Raiz (Zeev)", "descricao": "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento.", "area": "Transformação · Processos", "aplicativos": [[268, "Consultar um protocolo, ajustar um acesso ou resolver um problema no atendimento."]]},
         {"id": "bi", "nome": "Dados e relatórios (BI)", "descricao": "Pedir painel, extração, análise ou ajuste de indicador.", "area": "Transformação · BI", "aplicativos": [[266, "Pedir painel, extração, análise ou ajuste de indicador."]]},
         {"id": "codex", "nome": "Codex", "descricao": "Solicitar atendimento para acesso ao Codex corporativo.", "area": "Transformação", "aplicativos": [[312, "Solicitar atendimento para acesso ao Codex corporativo."]]},
+        {"id": "raiz-no-plano", "nome": "Suporte ao Raiz no Plano", "descricao": "Solicitar o cadastro de um projeto ou relatar um problema na plataforma.", "area": "Transformação", "aplicativos": [[410, "Solicitar o cadastro de um projeto ou relatar um problema na plataforma."]]},
         {"id": "apps", "nome": "Outros sistemas e aplicativos", "descricao": "Pedir suporte a um sistema que não aparece entre as opções de Tecnologia.", "area": "TI · Sistemas", "aplicativos": [[411, "Sistema corporativo atendido por TI que não possui uma entrada própria no menu."], [334, "Suporte a um aplicativo externo atendido por Transformação. Informe o nome do aplicativo."]]}
       ]
     },
