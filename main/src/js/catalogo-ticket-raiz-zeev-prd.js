@@ -5,23 +5,6 @@
   const caminhoAtual = () => location.pathname.replace(/\/$/, "");
   if (location.origin !== producao) return;
 
-  const usuariosPiloto = new Set([
-    3202, // Apogeu
-    7713, // Matriz
-    8612, // UAU
-    2482, // QI
-    7664, // Global Tree
-    4077, // Sarah Dawsey
-    7708, // Multimarcas
-    5240, // sara.batista
-    6304, // rodrigo.vieira
-    7069, // reinaldo.donadio
-    8053, // Matriz
-    4046, // Apogeu
-    4039, // QI
-    3419 // Unificado
-  ]);
-
   async function perfilAutorizado() {
     try {
       const resposta = await fetch("/my/profile?embed=1", { cache: "no-store" });
@@ -31,7 +14,7 @@
       const perfil = new DOMParser().parseFromString(await resposta.text(), "text/html");
       const identificador = perfil.querySelector('input[type="hidden"]#userId')?.value;
       const idUsuario = Number(identificador?.match(/(?:^|\/)(\d+)$/)?.[1]);
-      return usuariosPiloto.has(idUsuario);
+      return Number.isSafeInteger(idUsuario) && idUsuario > 0;
     } catch {
       return false;
     }
