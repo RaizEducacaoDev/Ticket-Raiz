@@ -54,11 +54,16 @@
     observarPrazosEFluxos();
   }
 
-  if (caminhoAtual() !== "/my/services" || !await perfilAutorizado()) return;
+  const legado = caminhoAtual() === "/my/services-legacy";
+  if ((!legado && caminhoAtual() !== "/my/services") || !await perfilAutorizado()) return;
 
+  // No layout legado, o catálogo pode estar no iframe do Zeev.
+  const janelaDaRota = legado && window.frameElement?.id === "dockLegacyFrame" ? window.parent : window;
+  const endereco = janelaDaRota.location;
   const idPainel = "raiz-catalogo-escolas";
   const prefixoRota = "#raiz-escolas/";
-  const filtroCategorias = "#teamFiltersDesktop, #teamFiltersMobile, #teamPickerList";
+  const filtroCategorias = legado ? "#containerTeams" : "#teamFiltersDesktop, #teamFiltersMobile, #teamPickerList";
+  const seletorBusca = legado ? "#txtSearch" : "#appSearchInput";
   const inicio = { inicio: true };
 
   // O nome e a versão distinguem os aplicativos nativos com títulos iguais.
@@ -207,6 +212,7 @@
 
   const estilo = `
 #raiz-catalogo-escolas,
+#containerSearch[data-raiz-busca-legada],
 .my-services[data-raiz-menu-filtros] #filterform {
   --raiz-texto: #253446;
   --raiz-secundario: #536477;
@@ -223,7 +229,7 @@
   margin: 1.2rem 0 2rem;
 }
 :is([data-bs-theme="dark"], [data-theme="dark"])
-  :is(#raiz-catalogo-escolas, .my-services[data-raiz-menu-filtros] #filterform) {
+  :is(#raiz-catalogo-escolas, #containerSearch[data-raiz-busca-legada], .my-services[data-raiz-menu-filtros] #filterform) {
   --raiz-texto: #e7eef4;
   --raiz-secundario: #afbeca;
   --raiz-superficie: #242e37;
@@ -233,6 +239,57 @@
   --raiz-destaque-suave: #29483d;
   --raiz-hover: #599b7e;
   --raiz-sombra: 0 2px 5px rgb(0 0 0 / 18%);
+}
+#containerSearch[data-raiz-busca-legada] {
+  padding: 0 !important;
+  border: 0;
+  background: transparent !important;
+}
+#containerSearch[data-raiz-busca-legada] .input-group {
+  flex-wrap: nowrap;
+  gap: .25rem;
+  padding: .25rem;
+  background: var(--raiz-superficie);
+  border: 1px solid var(--raiz-borda);
+  border-radius: .8rem;
+  box-shadow: var(--raiz-sombra);
+}
+#containerSearch[data-raiz-busca-legada] .input-group:focus-within {
+  outline: 2px solid var(--raiz-destaque);
+  outline-offset: 2px;
+}
+#containerSearch[data-raiz-busca-legada] #txtSearch {
+  min-width: 0;
+  height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: var(--raiz-texto);
+  font-size: 1rem !important;
+  box-shadow: none !important;
+}
+#containerSearch[data-raiz-busca-legada] #txtSearch::placeholder {
+  color: var(--raiz-secundario) !important;
+  opacity: 1;
+}
+#containerSearch[data-raiz-busca-legada] .input-group-append { margin-left: 0; }
+#containerSearch[data-raiz-busca-legada] #btnSearch {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  background: var(--raiz-destaque-suave);
+  color: var(--raiz-destaque);
+}
+#containerSearch[data-raiz-busca-legada] #btnSearch:hover { border-color: var(--raiz-hover); }
+#containerSearch[data-raiz-busca-legada] #btnSearch:focus-visible {
+  outline: 2px solid var(--raiz-destaque);
+  outline-offset: -2px;
 }
 #raiz-catalogo-escolas[hidden],
 [data-raiz-catalogo-oculto] { display: none !important; }
@@ -535,7 +592,7 @@
   }
 
   function estadoDaUrl() {
-    const hash = location.hash;
+    const hash = endereco.hash;
     if (!hash || hash === "#todos") return inicio;
     if (hash.startsWith(prefixoRota)) {
       const [chave, assunto, extra] = hash.slice(prefixoRota.length).split("/");
@@ -550,10 +607,23 @@
   }
 
   function montar() {
-    const resultados = document.querySelector("#appsResultsPane");
+    if (legado && document.getElementById("dockLegacyFrame")) return true;
+    const resultados = document.querySelector(legado ? "#containerRequests" : "#appsResultsPane");
     const filtros = document.querySelector(filtroCategorias);
     if (!resultados || !filtros) return false;
     if (document.getElementById(idPainel)) return true;
+    const vazioLegado = legado ? document.getElementById("containerEmpty") : null;
+    const maisLegado = legado ? document.getElementById("btnShowMore") : null;
+    if (legado) {
+      const busca = document.getElementById("containerSearch");
+      busca?.setAttribute("data-raiz-busca-legada", "");
+      for (const [seletor, rotulo] of [[seletorBusca, "Buscar aplicativos"], ["#btnSearch", "Pesquisar"]]) {
+        const controle = busca?.querySelector(seletor);
+        if (controle && !controle.hasAttribute("aria-label") && !controle.hasAttribute("aria-labelledby")) {
+          controle.setAttribute("aria-label", rotulo);
+        }
+      }
+    }
 
     const css = elemento("style", null, estilo);
     document.head.append(css);
@@ -579,11 +649,12 @@
     resultados.before(painel);
 
     const rotaInicial = estadoDaUrl();
-    const hashInicial = rotaInicial?.chave ? location.hash : "";
+    const hashInicial = rotaInicial?.chave ? endereco.hash : "";
     let estado = null;
     let selecionandoTodos = false;
     let filtroNativoTodos = Boolean(rotaInicial);
     let filtroVisualGerenciado = false;
+    let buscaLegadaPendente = false;
     let atualizarQuadro = 0;
     let aguardarCatalogo = 0;
     let abrirOpcaoUnica = false;
@@ -612,7 +683,18 @@
     const seletoresId = '[data-flow-id], [data-flowid], [data-application-id], [data-cf][data-cs="0"]';
     const sufixoVersao = /\s*[-–—·]?\s+\bv\.?\s*(\d+)\s*$/i;
 
+    function acharAplicativosLegados() {
+      const acoes = resultados.querySelectorAll('button[id^="btnRequest-"].btn-open-request[data-cf][data-cs="0"]');
+      return [...acoes].filter((acao) => !acao.matches(":disabled, [aria-disabled=true]") &&
+        !acao.closest('[hidden], [aria-hidden=true]')).map((acao) => {
+        const id = acao.dataset.cf;
+        const [nome, versao] = aplicativos[id] ?? [];
+        return { id, acao, titulo: nome ?? acao.dataset.title?.trim(), versao };
+      });
+    }
+
     function acharAplicativosNativos() {
+      if (legado) return acharAplicativosLegados();
       const encontrados = [];
       const solicitar = Array.from(resultados.querySelectorAll(seletoresAcao))
         .filter((no) => normalizar(rotuloControle(no)).replace(/[›→↗]\s*$/u, "").trim() === "solicitar")
@@ -667,13 +749,15 @@
     }
 
     function catalogoOcupado() {
+      if (legado) return resultados.classList.contains("d-none") && vazioLegado?.classList.contains("d-none");
       return resultados.matches('[aria-busy="true"]') || Boolean(resultados.querySelector('[aria-busy="true"]'));
     }
 
     function atualizarDisponibilidadeDosAssuntos() {
       if (!estado?.chave || estado.assunto || catalogoOcupado()) return;
       const lista = acharAplicativosNativos();
-      const vazio = /\bnenhum aplicativo\b/.test(normalizar(resultados.textContent));
+      const vazio = legado ? vazioLegado && !vazioLegado.classList.contains("d-none")
+        : /\bnenhum aplicativo\b/.test(normalizar(resultados.textContent));
       if (!lista.length && !vazio) return;
 
       const categoria = categorias[estado.chave];
@@ -744,8 +828,9 @@
     function atualizarAplicativos() {
       if (!estado?.chave) return;
       // O Zeev pode limpar o fragmento ao carregar a lista nativa pela primeira vez.
-      if (hashInicial && estado === rotaInicial && !location.hash && !catalogoOcupado()) {
-        history.replaceState(history.state, "", location.pathname + location.search + hashInicial);
+      if (hashInicial && estado === rotaInicial && !endereco.hash && !catalogoOcupado()) {
+        const historico = janelaDaRota.history;
+        historico.replaceState(historico.state, "", endereco.pathname + endereco.search + hashInicial);
       }
       const assunto = assuntoAtual();
       if (!assunto || abrirOpcaoUnica) {
@@ -774,6 +859,8 @@
       acoesAtuais.clear();
       painel.hidden = !estado;
       resultados.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
+      vazioLegado?.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
+      maisLegado?.toggleAttribute("data-raiz-catalogo-oculto", Boolean(estado));
       if (!estado) return;
 
       if (estado.inicio) {
@@ -890,9 +977,18 @@
       filtroNativoTodos = true;
       try {
         const urlOriginal = location.href;
-        const busca = document.querySelector("#appSearchInput");
-        if (busca?.value) document.querySelector("#appSearchClear")?.click();
-        todosNativo()?.click();
+        const busca = document.querySelector(seletorBusca);
+        const todos = todosNativo();
+        if (legado) {
+          const restaurarLista = buscaLegadaPendente || Boolean(busca?.value);
+          if (busca?.value) busca.value = "";
+          if (!todos?.classList.contains("active")) todos?.click();
+          if (maisLegado && (restaurarLista || !maisLegado.classList.contains("d-none"))) maisLegado.click();
+          buscaLegadaPendente = false;
+        } else {
+          if (busca?.value) document.querySelector("#appSearchClear")?.click();
+          todos?.click();
+        }
         if (location.href !== urlOriginal) history.replaceState(history.state, "", urlOriginal);
       } finally {
         selecionandoTodos = false;
@@ -903,7 +999,10 @@
       const hash = proximo?.chave
         ? prefixoRota + proximo.chave + (proximo.assunto ? "/" + proximo.assunto : "")
         : "";
-      if (location.hash !== hash) history.pushState(history.state, "", location.pathname + location.search + hash);
+      if (endereco.hash !== hash) {
+        const historico = janelaDaRota.history;
+        historico.pushState(historico.state, "", endereco.pathname + endereco.search + hash);
+      }
     }
 
     function navegar(proximo, acaoDoUsuario = false) {
@@ -919,8 +1018,9 @@
 
     function voltarAoZeev() {
       if (!estado || selecionandoTodos) return;
-      if (location.hash && (location.hash.startsWith(prefixoRota) || estadoDaUrl())) {
-        history.replaceState(history.state, "", location.pathname + location.search);
+      if (endereco.hash && (endereco.hash.startsWith(prefixoRota) || estadoDaUrl())) {
+        const historico = janelaDaRota.history;
+        historico.replaceState(historico.state, "", endereco.pathname + endereco.search);
       }
       exibir(null);
     }
@@ -939,14 +1039,15 @@
         evento.preventDefault();
         evento.stopImmediatePropagation();
         navegarPeloFiltro(controle, abrirCategorias);
-      } else if (texto === "favoritos" || controle.hasAttribute("data-filter") || controle.hasAttribute("data-team-pill")) {
+      } else if (texto === "favoritos" || (legado && texto === "performance") ||
+          controle.hasAttribute(legado ? "data-permalink" : "data-filter") || controle.hasAttribute("data-team-pill")) {
         filtroNativoTodos = false;
         voltarAoZeev();
       }
     }, true);
 
     function buscaPreenchida() {
-      return Boolean(document.querySelector("#appSearchInput")?.value.trim());
+      return Boolean(document.querySelector(seletorBusca)?.value.trim());
     }
 
     function atualizarVisaoBusca() {
@@ -959,7 +1060,9 @@
     }
 
     document.addEventListener("input", (evento) => {
-      if (evento.target.id === "appSearchInput") atualizarVisaoBusca();
+      if (!evento.target.matches?.(seletorBusca)) return;
+      if (legado && buscaPreenchida()) buscaLegadaPendente = true;
+      atualizarVisaoBusca();
     }, true);
 
     document.addEventListener("click", (evento) => {
@@ -976,12 +1079,14 @@
       attributes: true,
       attributeFilter: [
         "aria-busy", "aria-disabled", "aria-hidden", "aria-label", "disabled", "hidden",
-        "data-flow-id", "data-flowid", "data-application-id", "data-cf", "data-cs", "title"
+        "data-flow-id", "data-flowid", "data-application-id", "data-cf", "data-cs", "title",
+        ...(legado ? ["class"] : [])
       ]
     });
+    if (vazioLegado) observarLista.observe(vazioLegado, { attributes: true, attributeFilter: ["class"] });
 
     function sincronizarUrl(evento) {
-      if (selecionandoTodos || (evento.type === "hashchange" && evento.newURL !== location.href)) return;
+      if (selecionandoTodos || (evento.type === "hashchange" && evento.newURL !== endereco.href)) return;
       let proximo = estadoDaUrl();
       if (proximo === inicio && (buscaPreenchida() || (evento.type === "hashchange" && !filtroNativoTodos))) proximo = null;
       if (proximo === estado || (proximo?.chave && proximo.chave === estado?.chave && proximo.assunto === estado?.assunto)) return;
@@ -989,10 +1094,27 @@
       exibir(proximo);
     }
 
-    window.addEventListener("popstate", sincronizarUrl);
-    window.addEventListener("hashchange", sincronizarUrl);
+    janelaDaRota.addEventListener("popstate", sincronizarUrl);
+    janelaDaRota.addEventListener("hashchange", sincronizarUrl);
+    if (janelaDaRota !== window) {
+      window.addEventListener("pagehide", () => {
+        janelaDaRota.removeEventListener("popstate", sincronizarUrl);
+        janelaDaRota.removeEventListener("hashchange", sincronizarUrl);
+      });
+      window.addEventListener("pageshow", (evento) => {
+        if (!evento.persisted) return;
+        janelaDaRota.addEventListener("popstate", sincronizarUrl);
+        janelaDaRota.addEventListener("hashchange", sincronizarUrl);
+        sincronizarUrl(evento);
+      });
+    }
     exibir(rotaInicial === inicio && buscaPreenchida() ? null : rotaInicial);
     return true;
+  }
+
+  if (janelaDaRota !== window && location.hash && location.hash === endereco.hash && estadoDaUrl()) {
+    // O iframe não deve interpretar o fragmento personalizado como um filtro nativo.
+    history.replaceState(history.state, "", location.pathname + location.search);
   }
 
   if (!montar()) {
