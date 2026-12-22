@@ -147,3 +147,15 @@ O módulo 2875 e o painel integrado de produção foram liberados para contas au
 **Depois**. A montagem usa `#containerRequests`, os controles nativos de solicitações e a busca `#txtSearch` quando está na rota legada. A navegação de categorias usa o histórico da página que contém o catálogo.
 
 **Validação**. Os testes de integração com o Zeev de produção confirmaram o catálogo moderno e legado, TOTVS em primeiro, abertura do fluxo 411, pesquisa legada, retorno ao catálogo, acesso por link e abertura direta do fluxo 260. A versão legada foi conferida em página própria e em iframe.
+
+## 22/12/2026 — Corrige atraso para exibir categorias no catálogo legado
+
+**Problema**. Na sessão da Sara, o iframe mostrava o catálogo nativo enquanto ainda aguardava uma consulta adicional de perfil. O JavaScript também era servido com cache de até 600 segundos sob o endereço antigo.
+
+**Correção**. Para a rota legada, montar os cards assim que os controles nativos da sessão autenticada estiverem disponíveis. Atualizar a referência de produção para a revisão `?v=legado-20261222-r2`.
+
+**Antes**. `if ((!legado && caminhoAtual() !== "/my/services") || !await perfilAutorizado()) return;`
+
+**Depois**. `if (!legado && (caminhoAtual() !== "/my/services" || !await perfilAutorizado())) return;`
+
+A identificação de cada aplicativo e a abertura dos formulários continuam usando os controles nativos do catálogo da sessão.
