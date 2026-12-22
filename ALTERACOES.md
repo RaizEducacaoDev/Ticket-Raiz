@@ -135,3 +135,15 @@ O módulo 2875 e o painel integrado de produção foram liberados para contas au
 **Antes**. Os assuntos seguiam exclusivamente `compararTitulos(primeiro.nome, segundo.nome)`.
 
 **Depois**. TOTVS ocupa a primeira posição em Tecnologia. Os outros assuntos seguem a ordem alfabética.
+
+## 22/12/2026 — Catálogo de categorias na versão legada de produção
+
+**Problema**. O catálogo personalizado era montado somente na rota `/my/services`.
+
+**Correção**. Incluir `/my/services-legacy` no mesmo script de produção e adaptar a montagem ao catálogo nativo legado, tanto em documento próprio como dentro de `dockLegacyFrame`. Usar os mesmos assuntos, opções, ordem e identificação de usuário.
+
+**Antes**. A montagem procurava apenas `#appsResultsPane` e a busca moderna.
+
+**Depois**. A montagem usa `#containerRequests`, os controles nativos de solicitações e a busca `#txtSearch` quando está na rota legada. A navegação de categorias usa o histórico da página que contém o catálogo.
+
+**Validação**. Os testes de integração com o Zeev de produção confirmaram o catálogo moderno e legado, TOTVS em primeiro, abertura do fluxo 411, pesquisa legada, retorno ao catálogo, acesso por link e abertura direta do fluxo 260. A versão legada foi conferida em página própria e em iframe.
