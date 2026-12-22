@@ -817,9 +817,10 @@
       painel.append(voltar);
 
       if (!assunto) {
-        const assuntosOrdenados = [...categoria.assuntos].sort((primeiro, segundo) =>
-          compararTitulos(primeiro.nome, segundo.nome)
-        );
+        const assuntosOrdenados = [...categoria.assuntos].sort((primeiro, segundo) => {
+          const prioridadeTotvs = Number(segundo.id === "totvs") - Number(primeiro.id === "totvs");
+          return prioridadeTotvs || compararTitulos(primeiro.nome, segundo.nome);
+        });
         for (const item of assuntosOrdenados) {
           const botao = cartao(item.nome, item.descricao,
             () => navegar({ chave: estado.chave, assunto: item.id }, true), item.area);
