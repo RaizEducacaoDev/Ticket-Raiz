@@ -55,7 +55,9 @@
   }
 
   const legado = caminhoAtual() === "/my/services-legacy";
-  if ((!legado && caminhoAtual() !== "/my/services") || !await perfilAutorizado()) return;
+  // O catálogo nativo legado já pertence à sessão autenticada.
+  // Aguarde somente sua montagem para que os cards apareçam sem uma segunda consulta de perfil.
+  if (!legado && (caminhoAtual() !== "/my/services" || !await perfilAutorizado())) return;
 
   // No layout legado, o catálogo pode estar no iframe do Zeev.
   const janelaDaRota = legado && window.frameElement?.id === "dockLegacyFrame" ? window.parent : window;
