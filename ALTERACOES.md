@@ -113,3 +113,15 @@ if (!await perfilAutorizado()) return;
 ## 16/12/2026 — Suporte ao Raiz no Plano
 
 O catálogo de produção ganhou o card “Suporte ao Raiz no Plano” em Tecnologia. Ele abre o fluxo 410 v1 para cadastrar projetos ou relatar problemas na plataforma. A lista do piloto e as permissões do Zeev permanecem iguais.
+
+## 22/12/2026 — Liberação geral do catálogo e de Prazos e fluxos em produção
+
+**Problema**. O novo catálogo e a aba Prazos e fluxos estavam disponíveis para 14 usuários do piloto.
+
+**Correção**. Remover a lista fixa de IDs do JavaScript de produção. Confirmar a identidade da sessão pelo perfil do Zeev antes de carregar as interfaces.
+
+**Antes**. `return usuariosPiloto.has(idUsuario);`
+
+**Depois**. `return Number.isSafeInteger(idUsuario) && idUsuario > 0;`
+
+O módulo 2875 e o painel integrado de produção foram liberados para contas autenticadas. A autenticação e a consulta individual de solicitações continuam sendo realizadas com a identidade confirmada pelo Zeev.
