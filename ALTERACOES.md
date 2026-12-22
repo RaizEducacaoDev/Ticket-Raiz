@@ -125,3 +125,13 @@ O catálogo de produção ganhou o card “Suporte ao Raiz no Plano” em Tecnol
 **Depois**. `return Number.isSafeInteger(idUsuario) && idUsuario > 0;`
 
 O módulo 2875 e o painel integrado de produção foram liberados para contas autenticadas. A autenticação e a consulta individual de solicitações continuam sendo realizadas com a identidade confirmada pelo Zeev.
+
+## 22/12/2026 — TOTVS em destaque na categoria Tecnologia
+
+**Problema**. A ordenação alfabética posicionava TOTVS após os demais assuntos da categoria.
+
+**Correção**. Priorizar o card com ID `totvs` antes de aplicar a comparação alfabética.
+
+**Antes**. Os assuntos seguiam exclusivamente `compararTitulos(primeiro.nome, segundo.nome)`.
+
+**Depois**. TOTVS ocupa a primeira posição em Tecnologia. Os outros assuntos seguem a ordem alfabética.
